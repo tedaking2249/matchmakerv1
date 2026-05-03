@@ -1,0 +1,353 @@
+.pageWrapper {
+  min-height: 100vh;
+  background-color: #fdfbff;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  font-size: 1.2rem;
+  color: #a349a4;
+}
+
+.mainContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 20px 60px;
+}
+
+.heroText {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.heroText h1 {
+  color: #a349a4;
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.heroText p {
+  color: #888;
+  font-size: 1rem;
+}
+
+/* ── Discovery Card ── */
+.discoveryCard {
+  width: 100%;
+  max-width: 650px;
+  background: white;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.swipeRight {
+  transform: translateX(120%) rotate(20deg);
+  opacity: 0;
+}
+
+.swipeLeft {
+  transform: translateX(-120%) rotate(-20deg);
+  opacity: 0;
+}
+
+/* ── Image Section ── */
+.imageSection {
+  position: relative;
+  height: 400px;
+}
+
+.imageSection img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imageOverlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 30px 25px 20px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.65));
+  color: white;
+}
+
+.imageOverlay h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.imageOverlay p {
+  font-size: 0.88rem;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.statusBadge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: #00d664;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+
+.matchBadge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: white;
+  color: #a349a4;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+/* ── Info Section ── */
+.infoSection {
+  padding: 28px 32px 32px;
+}
+
+.infoSection h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 10px;
+}
+
+.about {
+  margin-bottom: 20px;
+}
+
+.about p {
+  color: #555;
+  line-height: 1.6;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.tagGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tag {
+  background: #f0edff;
+  color: #7a5af8;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mutualTag {
+  background: #a349a4;
+  color: white;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(163,73,164,0.3);
+}
+
+.mutualNote {
+  color: #a349a4;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 0 0 20px;
+}
+
+/* ── Action Row ── */
+.actionRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.skipBtn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: white;
+  border: 1.5px solid #eee;
+  font-size: 1.3rem;
+  color: #999;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+  transition: all 0.2s;
+}
+
+.skipBtn:hover {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+  transform: scale(1.08);
+}
+
+.likeBtn {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f72585, #7209b7);
+  border: none;
+  color: white;
+  font-size: 1.9rem;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(114,9,183,0.35);
+  transition: all 0.2s;
+}
+
+.likeBtn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 12px 28px rgba(114,9,183,0.45);
+}
+
+.superLikeBtn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: white;
+  border: 1.5px solid #f0edff;
+  font-size: 1.3rem;
+  color: #a349a4;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+  transition: all 0.2s;
+}
+
+.superLikeBtn:hover {
+  border-color: #a349a4;
+  transform: scale(1.08);
+}
+
+.footerText {
+  text-align: center;
+  color: #ccc;
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+/* ── Empty State ── */
+.emptyState {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.emptyState h2 {
+  font-size: 1.6rem;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.emptyState p {
+  color: #888;
+  margin-bottom: 24px;
+}
+
+.emptyBtn {
+  background: #a349a4;
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 25px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* ── Match Overlay ── */
+.matchOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(114,9,183,0.94);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.4s ease;
+}
+
+.matchContent {
+  text-align: center;
+  color: white;
+  padding: 40px 20px;
+}
+
+.matchContent h1 {
+  font-size: 3rem;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.matchContent p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 28px;
+}
+
+.matchBtn {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto 12px;
+  padding: 16px;
+  background: white;
+  color: #7209b7;
+  border: none;
+  border-radius: 30px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.matchBtn:hover { transform: scale(1.03); }
+
+.skipMatchBtn {
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  border: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: underline;
+  display: block;
+  margin: 0 auto;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .imageSection { height: 300px; }
+  .infoSection  { padding: 20px; }
+  .likeBtn      { width: 70px; height: 70px; font-size: 1.6rem; }
+  .skipBtn, .superLikeBtn { width: 54px; height: 54px; }
+}

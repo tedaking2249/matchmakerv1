@@ -1,0 +1,22 @@
+:root {
+  /* Main Backgrounds - Strictly Light */
+  --white: #ffffff;
+  --bg-light: #ffffff; 
+  --bg-subtle: #f8f9fd;
+
+  /* Brand Colors from Prototype */
+  --primary-pink: #f72585;       /* Vibrant Pink */
+  --primary-purple: #7209b7;     /* Deep Purple */
+  --soft-lavender: #f2e9ff;      /* Tag Background */
+  --active-pink: #feeaf4;        /* Nav Active Background */
+  
+  /* Text Colors */
+  --text-main: #2d3436;          /* Dark Gray for names */
+  --text-muted: #636e72;         /* For University/Major */
+  --text-light: #a0a0a0;         /* For "Matched X days ago" */
+  
+  /* Layout & Effects */
+  --nav-height: 80px;
+  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  --border-light: #f0f0f0;
+}

@@ -1,0 +1,314 @@
+/* ============================================================
+   Navbar.module.css
+   CHANGES: hamburger menu for mobile, active link state,
+   responsive drawer, overlay for mobile nav
+   ============================================================ */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+  height: 64px;
+  background: white;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* ── Logo ── */
+.navLeft {}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #6a5acd;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.logoIcon { font-size: 1.3rem; }
+
+/* ── Center nav links (desktop) ── */
+.navCenter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navLink {
+  position: relative;
+  padding: 8px 12px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 600;
+  font-size: 0.88rem;
+  border-radius: 10px;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  background: #f3f0ff;
+  color: #6a5acd;
+}
+
+/* Active route highlight */
+.activeLink {
+  background: #f3f0ff;
+  color: #a349a4;
+}
+
+/* ── Notification badge ── */
+.notifBadge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: #a349a4;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: bold;
+  padding: 2px 5px;
+  border-radius: 10px;
+  border: 2px solid white;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* ── Right: profile dropdown ── */
+.navRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profileWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  position: relative;
+  padding: 6px 10px;
+  border-radius: 30px;
+  transition: background 0.2s;
+}
+
+.profileWrapper:hover { background: #f8f8f8; }
+
+.profileInfo {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.userName {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.userUni {
+  font-size: 0.72rem;
+  color: #888;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #a349a4;
+  flex-shrink: 0;
+}
+
+/* ── Dropdown menu ── */
+.dropdownMenu {
+  position: absolute;
+  top: 56px;
+  right: 0;
+  width: 200px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dropdownItem {
+  padding: 12px 20px;
+  text-decoration: none;
+  color: #444;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.dropdownItem:hover {
+  background: #f3f0ff;
+  color: #a349a4;
+}
+
+.divider {
+  height: 1px;
+  background: #eee;
+  margin: 5px 0;
+}
+
+.logoutBtn {
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 12px 20px;
+  text-align: left;
+  color: #d93025;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.logoutBtn:hover { background: #fff5f5; }
+
+/* ── Hamburger button (mobile only) ── */
+.hamburger {
+  display: none; /* hidden on desktop */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px;
+  transition: background 0.2s;
+}
+
+.hamburger:hover { background: #f3f0ff; }
+
+.bar {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: #555;
+  border-radius: 2px;
+  transition: transform 0.25s, opacity 0.25s;
+}
+
+/* Animated X when open */
+.barOpen1 { transform: translateY(7px) rotate(45deg); }
+.barOpen2 { opacity: 0; }
+.barOpen3 { transform: translateY(-7px) rotate(-45deg); }
+
+/* ── Mobile profile actions (shown inside drawer only) ── */
+.mobileProfileActions {
+  display: none;
+}
+
+.mobileLogoutBtn {
+  background: none;
+  border: none;
+  color: #d93025;
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 10px 16px;
+  text-align: left;
+  width: 100%;
+}
+
+/* ── Overlay (mobile) ── */
+.overlay {
+  display: none;
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+@media (max-width: 860px) {
+  .navbar {
+    padding: 0 20px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 60px;
+  }
+
+  /* Hide desktop profile info text; keep avatar */
+  .profileInfo { display: none; }
+
+  /* Show hamburger */
+  .hamburger { display: flex; }
+
+  /* Hide desktop center links by default */
+  .navCenter {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: white;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 0 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    z-index: 999;
+    gap: 2px;
+    animation: slideDown 0.2s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Open state */
+  .navCenter.navOpen { display: flex; }
+
+  .navLink {
+    padding: 12px 20px;
+    border-radius: 0;
+    font-size: 0.95rem;
+  }
+
+  /* Show the mobile profile section inside the drawer */
+  .mobileProfileActions {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #eee;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  /* Overlay behind the drawer */
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 60px 0 0 0;
+    background: rgba(0,0,0,0.25);
+    z-index: 998;
+  }
+
+  /* Hide the desktop dropdown on mobile (profile section is in drawer) */
+  .dropdownMenu { display: none !important; }
+}
+
+@media (max-width: 380px) {
+  .logo { font-size: 1.1rem; }
+}

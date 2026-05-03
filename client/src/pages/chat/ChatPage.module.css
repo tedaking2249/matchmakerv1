@@ -1,0 +1,32 @@
+.chatWrapper { background: #fdfbff; min-height: 100vh; }
+
+.chatContainer {
+  max-width: 800px;
+  margin: 20px auto;
+  height: 70vh;
+  background: white;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  overflow: hidden;
+}
+
+.messagesBox { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+.bubble { padding: 12px 18px; border-radius: 18px; max-width: 70%; font-size: 0.95rem; }
+
+.sent { align-self: flex-end; }
+.sent .bubble { background: #a349a4; color: white; border-bottom-right-radius: 2px; }
+
+.received { align-self: flex-start; }
+.received .bubble { background: #f0f0f0; color: #333; border-bottom-left-radius: 2px; }
+
+.inputArea { padding: 20px; display: flex; gap: 10px; border-top: 1px solid #eee; }
+
+.inputArea input { flex: 1; padding: 12px; border-radius: 25px; border: 1px solid #ddd; outline: none; }
+
+.inputArea button { 
+  background: #a349a4; color: white; border: none; padding: 0 25px; 
+  border-radius: 25px; font-weight: 700; cursor: pointer; 
+}

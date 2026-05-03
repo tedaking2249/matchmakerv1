@@ -1,0 +1,208 @@
+const express = require('express');
+const router  = express.Router();
+const db      = require('../config/db');
+const { protect } = require('../middleware/authMiddleware');
+
+/**
+ * GET /api/matches/discovery
+ */
+router.get('/discovery', protect, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const [userRecord] = await db.execute(
+      'SELECT gender FROM users WHERE user_id = ?', [userId]
+    );
+    if (userRecord.length === 0)
+      return res.status(404).json({ error: 'User not found' });
+
+    const targetGender = userRecord[0].gender === 'Male' ? 'Female' : 'Male';
+
+    const [profiles] = await db.execute(`
+      SELECT
+        u.user_id, u.full_name, u.gender,
+        COALESCE(u.is_verified, 0)         AS is_verified,
+        COALESCE(p.bio, '')                AS bio,
+        COALESCE(p.profile_picture, '')    AS profile_picture,
+        COALESCE(p.major, '')              AS major,
+        COALESCE(p.age, 18)               AS age,
+        COALESCE(p.interests, '')          AS interests,
+        COALESCE(p.university, '')         AS university,
+        COALESCE(p.batch_year, '1st Year') AS batch_year,
+        COALESCE(p.is_online, 0)           AS is_online
+      FROM users u
+      JOIN profiles p ON u.user_id = p.user_id
+      WHERE u.gender = ?
+        AND u.user_id != ?
+        AND u.user_id NOT IN (
+          SELECT receiver_id FROM interactions WHERE sender_id = ?
+        )
+      LIMIT 20
+    `, [targetGender, userId, userId]);
+
+    res.json(profiles);
+  } catch (error) {
+    console.error('Discovery Error:', error.sqlMessage || error.message);
+    res.status(500).json({ error: 'Discovery failed', detail: error.sqlMessage || error.message });
+  }
+});
+
+/**
+ * POST /api/matches/interaction
+ * FIXED: ENUM only has 'Match','Message','System' — no 'Like'
+ * Notification on like uses 'System' type instead
+ */
+router.post('/interaction', protect, async (req, res) => {
+  const { receiverId, type } = req.body;
+  const senderId = req.user.id;
+
+  if (!receiverId || !type)
+    return res.status(400).json({ error: 'receiverId and type are required' });
+
+  try {
+    // Record interaction (ignore duplicate)
+    try {
+      await db.execute(
+        'INSERT INTO interactions (sender_id, receiver_id, action_type) VALUES (?, ?, ?)',
+        [senderId, receiverId, type]
+      );
+    } catch (dupError) {
+      if (dupError.code !== 'ER_DUP_ENTRY') throw dupError;
+    }
+
+    let isMutual = false;
+
+    if (type === 'Like') {
+      // Notify receiver using 'System' type (since 'Like' not in ENUM)
+      try {
+        await db.execute(
+          `INSERT INTO notifications (user_id, type, content)
+           VALUES (?, 'System', 'Someone liked your profile! 💜')`,
+          [receiverId]
+        );
+      } catch (notifErr) {
+        console.warn('Like notification failed:', notifErr.sqlMessage || notifErr.message);
+      }
+
+      // Check mutual
+      const [check] = await db.execute(
+        `SELECT interaction_id FROM interactions
+         WHERE sender_id = ? AND receiver_id = ? AND action_type = 'Like'`,
+        [receiverId, senderId]
+      );
+      isMutual = check.length > 0;
+
+      if (isMutual) {
+        // Create match
+        try {
+          await db.execute(
+            'INSERT INTO matches (user_one_id, user_two_id) VALUES (?, ?)',
+            [senderId, receiverId]
+          );
+        } catch (matchErr) {
+          if (matchErr.code !== 'ER_DUP_ENTRY') throw matchErr;
+        }
+
+        // Match notifications for both users
+        try {
+          await db.execute(
+            `INSERT INTO notifications (user_id, type, content)
+             VALUES (?, 'Match', 'You have a new match! Start chatting now 💬')`,
+            [senderId]
+          );
+          await db.execute(
+            `INSERT INTO notifications (user_id, type, content)
+             VALUES (?, 'Match', 'You have a new match! Start chatting now 💬')`,
+            [receiverId]
+          );
+        } catch (notifErr) {
+          console.warn('Match notification failed:', notifErr.sqlMessage || notifErr.message);
+        }
+      }
+    }
+
+    res.json({ success: true, isMutual });
+  } catch (error) {
+    console.error('Interaction Error:', error.sqlMessage || error.message);
+    res.status(500).json({ error: 'Interaction failed', detail: error.sqlMessage || error.message });
+  }
+});
+
+/**
+ * GET /api/matches/check/:userId
+ */
+router.get('/check/:userId', protect, async (req, res) => {
+  try {
+    const myId = req.user.id;
+    const otherId = req.params.userId;
+    const [rows] = await db.execute(
+      `SELECT match_id FROM matches
+       WHERE (user_one_id = ? AND user_two_id = ?)
+          OR (user_one_id = ? AND user_two_id = ?)`,
+      [myId, otherId, otherId, myId]
+    );
+    res.json({ isMatched: rows.length > 0, match_id: rows[0]?.match_id || null });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to check match' });
+  }
+});
+
+/**
+ * GET /api/matches/my-matches
+ */
+router.get('/my-matches', protect, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const [matches] = await db.execute(`
+      SELECT
+        m.match_id, m.created_at,
+        CASE WHEN m.user_one_id = ? THEN m.user_two_id ELSE m.user_one_id END AS user_id,
+        u.full_name,
+        COALESCE(p.profile_picture, '') AS profile_picture
+      FROM matches m
+      JOIN users u ON u.user_id = CASE WHEN m.user_one_id = ? THEN m.user_two_id ELSE m.user_one_id END
+      JOIN profiles p ON p.user_id = u.user_id
+      WHERE m.user_one_id = ? OR m.user_two_id = ?
+      ORDER BY m.created_at DESC
+    `, [userId, userId, userId, userId]);
+    res.json(matches);
+  } catch (error) {
+    console.error('My-Matches Error:', error.sqlMessage || error.message);
+    res.status(500).json({ error: 'Failed to fetch matches' });
+  }
+});
+
+/**
+ * GET /api/matches/all
+ */
+router.get('/all', protect, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const [matches] = await db.execute(`
+      SELECT
+        m.match_id,
+        m.created_at AS matched_at,
+        CASE WHEN m.user_one_id = ? THEN m.user_two_id ELSE m.user_one_id END AS user_id,
+        u.full_name,
+        COALESCE(p.profile_picture, '') AS profile_picture,
+        COALESCE(p.major, '')           AS major,
+        COALESCE(p.age, 0)              AS age,
+        (SELECT msg.message_text FROM messages msg
+         WHERE msg.match_id = m.match_id
+         ORDER BY msg.sent_at DESC LIMIT 1) AS last_message,
+        (SELECT msg.sent_at FROM messages msg
+         WHERE msg.match_id = m.match_id
+         ORDER BY msg.sent_at DESC LIMIT 1) AS last_message_time
+      FROM matches m
+      JOIN users u ON u.user_id = CASE WHEN m.user_one_id = ? THEN m.user_two_id ELSE m.user_one_id END
+      JOIN profiles p ON p.user_id = u.user_id
+      WHERE m.user_one_id = ? OR m.user_two_id = ?
+      ORDER BY m.created_at DESC
+    `, [userId, userId, userId, userId]);
+    res.json(matches);
+  } catch (error) {
+    console.error('All-Matches Error:', error.sqlMessage || error.message);
+    res.status(500).json({ error: 'Failed to fetch matches' });
+  }
+});
+
+module.exports = router;

@@ -1,0 +1,201 @@
+.pageContainer {
+  background-color: #fdfbff;
+  min-height: 100vh;
+  padding-bottom: 50px;
+}
+
+.headerSection {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.mainTitle {
+  color: #a349a4; /* Prototype Purple */
+  font-size: 2.8rem;
+  font-weight: 900;
+  margin: 0;
+}
+
+.subTitle {
+  color: #666;
+  font-size: 1.1rem;
+  margin-top: 8px;
+}
+
+.profileLayout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  max-width: 1200px;
+  margin: 0 auto;
+  gap: 30px;
+  padding: 0 20px;
+}
+
+.profileCard {
+  background: white;
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+  text-align: center;
+}
+
+.avatarWrapper {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 25px;
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(135deg, #ff49db, #a349a4);
+}
+
+.mainAvatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid white;
+}
+
+.cardName {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #333;
+}
+
+.cardMeta {
+  color: #666;
+  margin: 15px 0;
+}
+
+.cardMeta p {
+  margin: 5px 0;
+  font-weight: 500;
+}
+
+.editBtn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(90deg, #ff49db, #a349a4);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.2s;
+}
+
+.editBtn:active { transform: scale(0.98); }
+
+.contentCard {
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  margin-bottom: 25px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.bioText {
+  color: #555;
+  line-height: 1.6;
+  font-size: 1.05rem;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.gridBox label {
+  display: block;
+  font-size: 0.85rem;
+  color: #999;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.gridBox p {
+  font-weight: 700;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.interestTag {
+  background: #fdf2ff;
+  color: #a349a4;
+  padding: 10px 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.settingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #f8f8f8;
+}
+
+.settingRow:last-child { border: none; }
+
+.settingText h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #333;
+}
+
+.settingText p {
+  margin: 5px 0 0;
+  font-size: 0.9rem;
+  color: #888;
+}
+
+/* Custom Toggle Switch */
+.toggleSlot {
+  width: 54px;
+  height: 28px;
+  background: #e0e0e0;
+  border-radius: 14px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.toggleBall {
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.toggleOn {
+  background: #a349a4;
+}
+
+.toggleOn .toggleBall {
+  transform: translateX(26px);
+}

@@ -1,0 +1,360 @@
+/* ============================================================
+   AuthPages.module.css — Login & Register shared styles
+   CHANGES: full mobile responsiveness, password toggle support,
+   real-time validation states, file upload area, card animation
+   ============================================================ */
+
+.authContainer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fdf6ff 0%, #f0e8ff 50%, #fce4f6 100%);
+  padding: 20px;
+}
+
+.authCard {
+  background: white;
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  border-radius: 28px;
+  box-shadow: 0 20px 50px rgba(163, 73, 164, 0.12);
+  animation: slideUp 0.35s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Header ── */
+.headerArea {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.headerArea h2 {
+  color: #6a5acd;
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  color: #888;
+  font-size: 0.95rem;
+  margin-top: 5px;
+}
+
+/* ── Progress bar ── */
+.progressBar {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  justify-content: center;
+}
+
+.progressSegment {
+  height: 4px;
+  width: 80px;
+  border-radius: 4px;
+  background: #eee;
+  transition: background 0.3s;
+}
+
+.progressSegment.active {
+  background: #a349a4;
+}
+
+/* ── Input Groups ── */
+.inputGroup {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.inputGroup label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: #444;
+}
+
+.inputGroup input,
+.inputGroup select {
+  padding: 13px 14px;
+  border: 1.5px solid #eee;
+  border-radius: 12px;
+  font-size: 16px; /* prevents iOS zoom on focus */
+  background: #fafafa;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.inputGroup input:focus,
+.inputGroup select:focus {
+  border-color: #ff69b4;
+  outline: none;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.1);
+}
+
+/* Validation states */
+.inputGroup input.valid   { border-color: #00b894; }
+.inputGroup input.invalid { border-color: #e17055; }
+
+/* ── Password wrapper (show/hide toggle) ── */
+.passwordWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordWrapper input {
+  padding-right: 48px;
+}
+
+.passwordToggle {
+  position: absolute;
+  right: 13px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #999;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.passwordToggle:hover { color: #a349a4; }
+
+/* ── Password strength meter ── */
+.strengthMeter {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.strengthBar {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: #eee;
+  transition: background 0.3s;
+}
+
+.strengthBar.weak   { background: #e17055; }
+.strengthBar.fair   { background: #fdcb6e; }
+.strengthBar.good   { background: #0984e3; }
+.strengthBar.strong { background: #00b894; }
+
+.strengthLabel {
+  font-size: 0.75rem;
+  margin-top: 4px;
+  font-weight: 600;
+  color: #888;
+  min-height: 16px;
+}
+
+/* ── Requirements checklist ── */
+.requirementsList {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.requirementsList li {
+  font-size: 0.78rem;
+  color: #bbb;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.2s;
+}
+
+.requirementsList li.met { color: #00b894; }
+
+/* ── Buttons ── */
+.primaryBtn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(90deg, #ff69b4, #6a5acd);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: opacity 0.2s, transform 0.15s;
+  font-family: inherit;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.backBtn {
+  flex: 1;
+  padding: 14px;
+  background: none;
+  border: 2px solid #eee;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #888;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.backBtn:hover { border-color: #ccc; color: #555; }
+
+.btnRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ── Error ── */
+.errorMsg {
+  background: #ffe6e6;
+  color: #d63031;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+/* ── Footer ── */
+.switchText {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.switchLink {
+  color: #ff69b4;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 5px;
+}
+
+.switchLink:hover { text-decoration: underline; }
+
+/* ── Two-column grid ── */
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ── File upload area ── */
+.uploadArea {
+  border: 2px dashed #ddd;
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: #fafafa;
+}
+
+.uploadArea:hover,
+.uploadArea.dragOver {
+  border-color: #a349a4;
+  background: #fdf4ff;
+}
+
+.uploadIcon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.uploadText {
+  font-size: 0.9rem;
+  color: #888;
+  margin: 0;
+}
+
+.uploadText strong { color: #a349a4; }
+
+.uploadHint {
+  font-size: 0.78rem;
+  color: #bbb;
+  margin-top: 4px;
+}
+
+.previewWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.previewAvatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #a349a4;
+}
+
+.changePhotoBtn {
+  font-size: 0.82rem;
+  color: #a349a4;
+  background: none;
+  border: 1px solid #a349a4;
+  border-radius: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+
+.changePhotoBtn:hover { background: #fdf4ff; }
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+@media (max-width: 600px) {
+  .authCard {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .headerArea h2 { font-size: 1.65rem; }
+
+  .twoCol { grid-template-columns: 1fr; }
+
+  .progressSegment { width: 60px; }
+
+  .requirementsList { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+  .authCard { padding: 22px 14px; }
+  .primaryBtn { font-size: 0.98rem; padding: 13px; }
+}

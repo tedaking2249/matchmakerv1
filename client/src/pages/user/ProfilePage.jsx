@@ -1,0 +1,180 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Navbar from '../../components/common/Navbar';
+import api from '../../api/axios';
+import styles from './ProfilePage.module.css';
+
+const ProfilePage = () => {
+  const [profile,  setProfile]  = useState(null);
+  const [loading,  setLoading]  = useState(true);
+  const [settings, setSettings] = useState({
+    emailNotifications: true,
+    showOnlineStatus:   true,
+    profileVisibility:  true,
+  });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await api.get('/users/profile');
+        setProfile(res.data);
+      } catch (err) {
+        console.error('Failed to fetch profile:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfile();
+  }, []);
+
+  const handleToggle = (key) => {
+    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  if (loading) return <div className={styles.loading}>Loading your profile... 💜</div>;
+
+  const interests = profile?.interests
+    ? profile.interests.split(',').map(i => i.trim()).filter(Boolean)
+    : [];
+
+  // FIX: moved settings array outside JSX to avoid apostrophe inside single-quoted string
+  const settingsList = [
+    {
+      key: 'emailNotifications',
+      title: 'Email Notifications',
+      desc: 'Receive email updates about matches and messages',
+    },
+    {
+      key: 'showOnlineStatus',
+      title: 'Show Online Status',
+      desc: "Let others see when you're online",
+    },
+    {
+      key: 'profileVisibility',
+      title: 'Profile Visibility',
+      desc: 'Control who can see your profile in discovery',
+    },
+  ];
+
+  return (
+    <div className={styles.pageContainer}>
+      <Navbar />
+
+      <div className={styles.headerSection}>
+        <h1 className={styles.mainTitle}>My Profile</h1>
+        <p className={styles.subTitle}>Manage your profile information and preferences</p>
+      </div>
+
+      <div className={styles.profileLayout}>
+
+        {/* Left: Profile Card */}
+        <aside className={styles.leftCol}>
+          <div className={styles.profileCard}>
+            <div className={styles.avatarWrapper}>
+              <img
+                src={profile?.profile_picture || 'https://via.placeholder.com/150'}
+                alt="Profile"
+                className={styles.mainAvatar}
+              />
+            </div>
+            <h2 className={styles.cardName}>
+              {profile?.full_name}{profile?.age ? `, ${profile.age}` : ''}
+            </h2>
+            <div className={styles.cardMeta}>
+              {profile?.major      && <p><span>🎓</span> {profile.major}</p>}
+              {profile?.university && <p><span>📍</span> {profile.university}</p>}
+            </div>
+            <button className={styles.editBtn} onClick={() => navigate('/profile/edit')}>
+              <span className={styles.editIcon}>📝</span> Edit Profile
+            </button>
+          </div>
+        </aside>
+
+        {/* Right: Details */}
+        <main className={styles.rightCol}>
+
+          <section className={styles.contentCard}>
+            <h3 className={styles.cardTitle}>About Me</h3>
+            <p className={styles.bioText}>
+              {profile?.bio || 'No bio provided yet. Tell the community about yourself!'}
+            </p>
+          </section>
+
+          <section className={styles.contentCard}>
+            <h3 className={styles.cardTitle}>Personal Information</h3>
+            <div className={styles.infoGrid}>
+              <div className={styles.gridBox}>
+                <label>Full Name</label>
+                <p>{profile?.full_name || '—'}</p>
+              </div>
+              <div className={styles.gridBox}>
+                <label>Age</label>
+                <p>{profile?.age || '—'}</p>
+              </div>
+              <div className={styles.gridBox}>
+                <label>University</label>
+                <p>{profile?.university || '—'}</p>
+              </div>
+              <div className={styles.gridBox}>
+                <label>Major</label>
+                <p>{profile?.major || '—'}</p>
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.contentCard}>
+            <h3 className={styles.cardTitle}>
+              Interests
+              <button
+                style={{
+                  marginLeft: 12,
+                  fontSize: '0.8rem',
+                  background: 'none',
+                  border: '1px solid #a349a4',
+                  color: '#a349a4',
+                  borderRadius: 8,
+                  padding: '3px 10px',
+                  cursor: 'pointer',
+                }}
+                onClick={() => navigate('/interests')}
+              >
+                Edit
+              </button>
+            </h3>
+            <div className={styles.tagList}>
+              {interests.length > 0 ? (
+                interests.map(interest => (
+                  <span key={interest} className={styles.interestTag}>{interest}</span>
+                ))
+              ) : (
+                <p style={{ color: '#aaa' }}>No interests added yet.</p>
+              )}
+            </div>
+          </section>
+
+          <section className={styles.contentCard}>
+            <h3 className={styles.cardTitle}>Account Settings</h3>
+            {settingsList.map(({ key, title, desc }) => (
+              <div key={key} className={styles.settingRow}>
+                <div className={styles.settingText}>
+                  <h4>{title}</h4>
+                  <p>{desc}</p>
+                </div>
+                <div
+                  className={`${styles.toggleSlot} ${settings[key] ? styles.toggleOn : ''}`}
+                  onClick={() => handleToggle(key)}
+                >
+                  <div className={styles.toggleBall} />
+                </div>
+              </div>
+            ))}
+          </section>
+
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default ProfilePage;

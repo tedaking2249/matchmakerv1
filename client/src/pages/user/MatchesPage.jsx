@@ -1,0 +1,115 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '../../api/axios';
+import Navbar from '../../components/common/Navbar';
+import styles from './MatchesPage.module.css';
+
+// FIX: component was named "HomePage" — renamed to "MatchesPage"
+const MatchesPage = () => {
+  const [matches, setMatches]   = useState([]);
+  const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState('');
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchMatches = async () => {
+      try {
+        // Uses the new /api/matches/all endpoint
+        const res = await api.get('/matches/all');
+        setMatches(res.data);
+      } catch (err) {
+        console.error('Failed to fetch matches:', err);
+        setError('Could not load matches. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMatches();
+  }, []);
+
+  const handleUnmatch = async (matchId) => {
+    if (!window.confirm('Are you sure you want to unmatch?')) return;
+    try {
+      await api.delete(`/matches/${matchId}`);
+      setMatches(prev => prev.filter(m => m.match_id !== matchId));
+    } catch {
+      alert('Could not unmatch. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.pageWrapper}>
+        <Navbar />
+        <div className={styles.loader}>Loading your matches... 💜</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.pageWrapper}>
+      <Navbar />
+      <div className={styles.matchesContent}>
+        <div className={styles.header}>
+          <h1>Your Matches ❤️</h1>
+          <p>{matches.length > 0 ? `${matches.length} mutual match${matches.length !== 1 ? 'es' : ''}` : 'No matches yet'}</p>
+        </div>
+
+        {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
+
+        <div className={styles.matchesGrid}>
+          {matches.length > 0 ? (
+            matches.map(match => (
+              <div key={match.match_id} className={styles.matchCard}>
+                <div className={styles.imageContainer}>
+                  <img
+                    src={match.profile_picture || 'https://via.placeholder.com/80'}
+                    alt={match.full_name}
+                  />
+                </div>
+
+                <div className={styles.matchDetails}>
+                  <h3>{match.full_name}</h3>
+                  {match.major && <p className={styles.majorText}>🎓 {match.major}</p>}
+                  {match.last_message && (
+                    <p className={styles.lastMsg}>{match.last_message}</p>
+                  )}
+                  {match.last_message_time && (
+                    <span className={styles.timeLabel}>
+                      {new Date(match.last_message_time).toLocaleDateString(undefined, {
+                        month: 'short', day: 'numeric'
+                      })}
+                    </span>
+                  )}
+                </div>
+
+                <div className={styles.matchActions}>
+                  <button
+                    className={styles.chatBtn}
+                    onClick={() => navigate(`/chat/${match.user_id}`)}
+                  >
+                    💬 Message
+                  </button>
+                  <button
+                    className={styles.unmatchBtn}
+                    onClick={() => handleUnmatch(match.match_id)}
+                  >
+                    Unmatch
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className={styles.noMatches}>
+              <p>💜 No matches yet — keep discovering!</p>
+              <button onClick={() => navigate('/discover')}>Go to Discover</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// FIX: was incorrectly exporting as "HomePage"
+export default MatchesPage;

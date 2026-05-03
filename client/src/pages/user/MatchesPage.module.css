@@ -1,0 +1,140 @@
+.pageWrapper {
+  min-height: 100vh;
+  background-color: var(--light-gray);
+}
+
+.matchesContent {
+  padding: 40px 10%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 40px;
+}
+
+.header h1 {
+  font-size: 2.2rem;
+  color: var(--dark-gray);
+}
+
+.header p {
+  color: #666;
+}
+
+.matchesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+.matchCard {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s;
+}
+
+.matchCard:hover {
+  transform: translateY(-5px);
+}
+
+.imageContainer {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 15px;
+}
+
+.imageContainer img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--primary-purple);
+}
+
+.unreadDot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 15px;
+  height: 15px;
+  background-color: var(--primary-pink);
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.matchDetails h3 {
+  margin-bottom: 5px;
+  color: var(--dark-gray);
+}
+
+.majorText {
+  color: var(--primary-purple);
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+
+.lastMsg {
+  font-size: 0.9rem;
+  color: #777;
+  display: -webkit-box;
+  -webkit-line-clamp: 1; /* Legacy prefix */
+  line-clamp: 1;         /* Standard property for compatibility */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+
+.timeLabel {
+  font-size: 0.75rem;
+  color: #aaa;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.matchActions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.chatBtn {
+  flex: 2;
+  background-color: var(--primary-purple);
+  color: white;
+  padding: 10px;
+  font-weight: 600;
+}
+
+.unmatchBtn {
+  flex: 1;
+  background-color: transparent;
+  color: #999;
+  border: 1px solid #eee;
+  padding: 10px;
+  font-size: 0.8rem;
+}
+
+.unmatchBtn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.noMatches {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 100px 0;
+}
+
+.noMatches button {
+  margin-top: 20px;
+  background-color: var(--primary-purple);
+  color: white;
+  padding: 12px 30px;
+}
