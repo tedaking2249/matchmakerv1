@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate }                                       from 'react-router-dom';
 import api                                                   from '../../api/axios';
 import Navbar                                                from '../../components/common/Navbar';
@@ -96,7 +96,7 @@ const ProfileEdit = () => {
 
       // Keep localStorage in sync
       const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-      localStorage.setItem('user', JSON.stringify({ ...localUser, ...formData }));
+      const { data: saved } = await api.get('/users/profile'); localStorage.setItem('user', JSON.stringify({ ...localUser, ...formData, profile_picture: saved.profile_picture })); navigate('/profile');
 
       setMessage({ text: 'Profile updated successfully! ✨', type: 'success' });
       setImageFile(null); // File has been saved; clear pending state
@@ -226,3 +226,4 @@ const ProfileEdit = () => {
 };
 
 export default ProfileEdit;
+
