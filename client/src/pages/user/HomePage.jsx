@@ -25,6 +25,7 @@ const HomePage = () => {
       const res = await api.get('/matches/discovery', { params });
       setProfiles(res.data);
       setApplied(params || {});
+      setShowFilters(false);
       setCurrentIndex(0);
     } catch (err) {
       console.error('Discovery fetch failed:', err);
@@ -35,6 +36,7 @@ const HomePage = () => {
 
   useEffect(() => { fetchProfiles(); }, []);
 
+  const [showFilters, setShowFilters] = useState(false);
   const filtersActive = Object.values(applied).some(Boolean);
   const emptyFilters = { minAge: '', maxAge: '', university: '', year: '' };
   const resetFilters = () => { setFilters(emptyFilters); fetchProfiles(emptyFilters); };
@@ -163,10 +165,13 @@ const HomePage = () => {
           <p>Discover your mystery match for today</p>
         </div>
 
-        {filterBar}
+        <button type="button" className={styles.filterToggle} onClick={() => setShowFilters(!showFilters)}>
+          {showFilters ? 'Hide filters' : 'Filters'}
+        </button>
+        <div className={showFilters ? styles.filterPanelOpen : styles.filterPanel}>{filterBar}</div>
 
         {currentProfile ? (
-          <div className={`${styles.discoveryCard} ${isFirst ? styles.dailySpark : ''} ${actionClass}`}>
+          <div key={currentProfile.user_id} className={`${styles.discoveryCard} ${isFirst ? styles.dailySpark : ''} ${actionClass}`}>
 
             <div className={styles.imageSection}>
               <img
