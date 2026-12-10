@@ -33,6 +33,16 @@ const Navbar = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const [unreadChats, setUnreadChats] = useState(0);
+  useEffect(() => {
+    const load = () => api.get('/messages/unread-count')
+      .then(res => setUnreadChats(res.data.count || 0))
+      .catch(() => {});
+    load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
+  }, [location.pathname]);
+
   /* Close dropdown on outside click */
   useEffect(() => {
     const onOutside = (e) => {
@@ -64,7 +74,7 @@ const Navbar = () => {
     { to: '/home',          label: '✨ Home' },
     { to: '/discover',      label: '💜 Discover' },
     { to: '/matches',       label: '❤️ Matches' },
-    { to: '/chat-list',     label: '💬 Chat' },
+    { to: '/chat-list',     label: '💬 Chat', badge: unreadChats },
     { to: '/notifications', label: '🔔 Notifications', badge: unreadCount },
   ];
 

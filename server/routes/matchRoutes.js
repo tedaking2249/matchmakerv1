@@ -36,8 +36,15 @@ router.get('/discovery', protect, async (req, res) => {
         AND u.user_id NOT IN (
           SELECT receiver_id FROM interactions WHERE sender_id = ?
         )
+        AND COALESCE(p.age, 18) BETWEEN ? AND ?
+        AND COALESCE(p.university, '') LIKE ?
+        AND COALESCE(p.batch_year, '1st Year') LIKE ?
       LIMIT 20
-    `, [targetGender, userId, userId]);
+    `, [targetGender, userId, userId,
+        parseInt(req.query.minAge, 10) || 18,
+        parseInt(req.query.maxAge, 10) || 99,
+        '%' + (req.query.university || '') + '%',
+        '%' + (req.query.year || '') + '%']);
 
     res.json(profiles);
   } catch (error) {
@@ -157,7 +164,8 @@ router.get('/my-matches', protect, async (req, res) => {
         m.match_id, m.created_at,
         CASE WHEN m.user_one_id = ? THEN m.user_two_id ELSE m.user_one_id END AS user_id,
         u.full_name,
-        COALESCE(p.profile_picture, '') AS profile_picture
+        COALESCE(p.profile_picture, '') AS profile_picture,
+        COALESCE(p.interests, '') AS interests
       FROM matches m
       JOIN users u ON u.user_id = CASE WHEN m.user_one_id = ? THEN m.user_two_id ELSE m.user_one_id END
       JOIN profiles p ON p.user_id = u.user_id

@@ -16,19 +16,60 @@ const HomePage = () => {
   const user        = JSON.parse(localStorage.getItem('user') || '{}');
   const myInterests = (user?.interests || '').split(',').map(i => i.trim()).filter(Boolean);
 
-  useEffect(() => {
-    const fetchProfiles = async () => {
-      try {
-        const res = await api.get('/matches/discovery');
-        setProfiles(res.data);
-      } catch (err) {
-        console.error('Discovery fetch failed:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfiles();
-  }, []);
+  const [filters, setFilters] = useState({ minAge: '', maxAge: '', university: '', year: '' });
+  const setFilter = (key) => (e) => setFilters(prev => ({ ...prev, [key]: e.target.value }));
+
+  const [applied, setApplied] = useState({});
+  const fetchProfiles = async (params) => {
+    try {
+      const res = await api.get('/matches/discovery', { params });
+      setProfiles(res.data);
+      setApplied(params || {});
+      setCurrentIndex(0);
+    } catch (err) {
+      console.error('Discovery fetch failed:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchProfiles(); }, []);
+
+  const filtersActive = Object.values(applied).some(Boolean);
+  const emptyFilters = { minAge: '', maxAge: '', university: '', year: '' };
+  const resetFilters = () => { setFilters(emptyFilters); fetchProfiles(emptyFilters); };
+
+  const filterBar = (
+    <form className={styles.filterCard} onSubmit={(e) => { e.preventDefault(); fetchProfiles(filters); }}>
+      <label className={styles.filterField}>
+        <span>Age</span>
+        <div className={styles.ageRange}>
+          <input type="number" min="18" max="99" placeholder="Min" aria-label="Minimum age" value={filters.minAge} onChange={setFilter('minAge')} />
+          <input type="number" min="18" max="99" placeholder="Max" aria-label="Maximum age" value={filters.maxAge} onChange={setFilter('maxAge')} />
+        </div>
+      </label>
+      <label className={styles.filterField}>
+        <span>University</span>
+        <select value={filters.university} onChange={setFilter('university')}>
+          <option value="">Any university</option>
+          {['Addis Ababa University', 'Jimma University', 'Hawassa University', 'Bahir Dar University', 'Mekelle University',
+            'Gondar University', 'Adama Science and Technology University', 'Black Lion Hospital University',
+            'Dire Dawa University', 'Other'].map(u => <option key={u}>{u}</option>)}
+        </select>
+      </label>
+      <label className={styles.filterField}>
+        <span>Year</span>
+        <select value={filters.year} onChange={setFilter('year')}>
+          <option value="">Any year</option>
+          {['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year', 'Graduate'].map(y => <option key={y}>{y}</option>)}
+        </select>
+      </label>
+      <div className={styles.filterActions}>
+        <button type="submit" className={styles.applyBtn}>Apply</button>
+        {filtersActive && <button type="button" className={styles.resetBtn} onClick={resetFilters}>Reset</button>}
+      </div>
+    </form>
+  );
 
   const handleInteraction = async (type) => {
     const target = profiles[currentIndex];
@@ -122,6 +163,8 @@ const HomePage = () => {
           <p>Discover your mystery match for today</p>
         </div>
 
+        {filterBar}
+
         {currentProfile ? (
           <div className={`${styles.discoveryCard} ${isFirst ? styles.dailySpark : ''} ${actionClass}`}>
 
@@ -194,8 +237,8 @@ const HomePage = () => {
         ) : (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>✨</div>
-            <h2>You have seen everyone!</h2>
-            <p>Check back later or update your profile to find more matches.</p>
+            <h2>{filtersActive ? 'No one matches these filters' : 'You have seen everyone!'}</h2>
+            <p>{filtersActive ? 'Try a wider age range or reset the filters.' : 'Check back later or update your profile to find more matches.'}</p>
             <button onClick={() => navigate('/profile/edit')} className={styles.emptyBtn}>
               Update My Profile
             </button>

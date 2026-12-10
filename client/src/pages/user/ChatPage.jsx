@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { db } from '../../firebase/config';
-import {
-  collection, addDoc, query,
-  orderBy, onSnapshot, serverTimestamp
-} from 'firebase/firestore';
 import api from '../../api/axios';
 import Navbar from '../../components/common/Navbar';
 import styles from './ChatPage.module.css';
@@ -67,43 +62,53 @@ const ChatPage = () => {
 
   // ── Step 2: Firebase real-time listener ──
   // FIX: cleanup previous listener before creating new one (prevents duplicates)
+  const toMessage = (m) => ({
+    id: m.message_id,
+    text: m.message_text,
+    senderId: String(m.sender_id),
+    createdAt: { seconds: new Date(m.sent_at).getTime() / 1000 },
+  });
+
+  // Check for new messages every 3 seconds
   useEffect(() => {
-    if (!isMatched || !senderId || !receiverId) return;
-
-    // Unsubscribe from any previous listener
-    if (unsubRef.current) {
-      unsubRef.current();
-      unsubRef.current = null;
-    }
-
-    const convoId = [senderId, receiverId].sort().join('_');
-    const q = query(
-      collection(db, 'conversations', convoId, 'messages'),
-      orderBy('createdAt', 'asc')
-    );
-
-    // FIX: handle snapshot errors explicitly
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
+    if (!isMatched || !receiver?.match_id) return;
+    let active = true;
+    let timer;
+    const load = async () => {
+      try {
+        const res = await api.get('/messages/' + receiver.match_id);
+        if (!active) return;
+        const next = res.data.map(toMessage);
+        setMessages(prev => (prev.length === next.length && prev.at(-1)?.id === next.at(-1)?.id ? prev : next));
         setChatError('');
-        setMessages(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-      },
-      (error) => {
-        console.error('Firestore listener error:', error);
-        setChatError('Chat connection issue. Please refresh the page.');
+      } catch {
+        if (active) setChatError('Chat connection issue. Retrying...');
       }
-    );
-
-    unsubRef.current = unsubscribe;
-
-    return () => {
-      if (unsubRef.current) {
-        unsubRef.current();
-        unsubRef.current = null;
-      }
+      if (active) timer = setTimeout(load, 3000);
     };
-  }, [isMatched, senderId, receiverId]);
+    setMessages([]);
+    load();
+    return () => { active = false; clearTimeout(timer); };
+  }, [isMatched, receiver?.match_id]);
+
+  const list = (text) => (text || '').split(',').map(i => i.trim()).filter(Boolean);
+  const mine = list(user?.interests).map(i => i.toLowerCase());
+  const shared = list(receiver?.interests).filter(i => mine.includes(i.toLowerCase()));
+  const icebreakers = [
+    ...shared.slice(0, 2).map(i => 'I see we both like ' + i + '. How did you get into it?'),
+    'What is the best part of your week so far?',
+    'What is your favorite spot around campus?',
+  ];
+
+  const handleBlock = async () => {
+    if (!window.confirm('Block this user? Your match and messages will be deleted. Report them first if needed.')) return;
+    try {
+      await api.post('/users/block', { blocked_id: receiverId });
+      navigate('/chat-list');
+    } catch {
+      setChatError('Could not block this user. Please try again.');
+    }
+  };
 
   // Auto scroll to bottom
   useEffect(() => {
@@ -112,17 +117,11 @@ const ChatPage = () => {
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim() || sending || !isMatched) return;
+    if (!newMessage.trim() || sending || !isMatched || !receiver?.match_id) return;
     setSending(true);
-    const convoId = [senderId, receiverId].sort().join('_');
     try {
-      await addDoc(collection(db, 'conversations', convoId, 'messages'), {
-        text:      newMessage.trim(),
-        senderId,
-        receiverId,
-        createdAt: serverTimestamp(),
-      });
-      try { await api.post('/notifications/message', { receiverId }); } catch { /* non-critical */ }
+      const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText: newMessage });
+      setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, toMessage(res.data)]));
       setNewMessage('');
     } catch (error) {
       console.error('Send error:', error);
@@ -206,6 +205,7 @@ const ChatPage = () => {
             <h4>{receiver?.full_name || 'Your Match'}</h4>
             <span className={styles.matchedLabel}>💜 Matched</span>
           </div>
+          <button type="button" className={styles.blockBtn} onClick={handleBlock}>Block</button>
           {/* FIX: Report button in chat header */}
           <button
             className={styles.reportBtn}
@@ -233,6 +233,11 @@ const ChatPage = () => {
           {messages.length === 0 && (
             <div className={styles.emptyChat}>
               <p>Say hello to {receiver?.full_name || 'your match'}! 👋</p>
+              {icebreakers.map(text => (
+                <button key={text} type="button" className={styles.icebreaker} onClick={() => setNewMessage(text)}>
+                  {text}
+                </button>
+              ))}
             </div>
           )}
           {messages.map((msg) => {

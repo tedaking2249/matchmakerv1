@@ -3,41 +3,55 @@ const db = require('../config/db');
 // ─── DASHBOARD STATS ────────────────────────────────────────────────────────
 exports.getDashboardStats = async (req, res) => {
   try {
-    const [[{ totalUsers }]]     = await db.execute('SELECT COUNT(*) AS totalUsers FROM users WHERE role = "User"');
-    const [[{ activeMatches }]]  = await db.execute('SELECT COUNT(*) AS activeMatches FROM matches');
-    const [[{ messagestoday }]]  = await db.execute('SELECT COUNT(*) AS messagestoday FROM messages WHERE DATE(sent_at) = CURDATE()');
-    const [[{ pendingReports }]] = await db.execute('SELECT COUNT(*) AS pendingReports FROM reports WHERE status = "Pending"');
-    const [[{ pendingUsers }]]   = await db.execute('SELECT COUNT(*) AS pendingUsers FROM users WHERE role = "User" AND status = "Pending"');
-
-    const [statusRows] = await db.execute(`SELECT status, COUNT(*) AS count FROM users WHERE role = 'User' GROUP BY status`);
-    const accountStatus = { Pending: 0, Active: 0, Frozen: 0, Suspended: 0, Banned: 0 };
-    statusRows.forEach(r => { accountStatus[r.status] = r.count; });
-
-    const [[{ todayMatches }]] = await db.execute('SELECT COUNT(*) AS todayMatches FROM matches WHERE DATE(created_at) = CURDATE()');
-    const [[{ weekMatches }]]  = await db.execute('SELECT COUNT(*) AS weekMatches FROM matches WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)');
-    const [[{ likeCount }]]    = await db.execute('SELECT COUNT(*) AS likeCount FROM interactions WHERE action_type = "Like"');
-    const matchRate = likeCount > 0 ? Math.round((activeMatches / likeCount) * 100) : 0;
-
-    const [reportRows] = await db.execute(`SELECT status, COUNT(*) AS count FROM reports GROUP BY status`);
-    const reportStats = { Pending: 0, Resolved: 0 };
-    reportRows.forEach(r => { reportStats[r.status] = r.count; });
-
-    const [recentRegs] = await db.execute(`
+    const [[[{ totalUsers }]], [[{ activeMatches }]], [[{ messagestoday }]], [[{ pendingReports }]], [[{ pendingUsers }]], [statusRows], [[{ todayMatches }]], [[{ weekMatches }]], [[{ likeCount }]], [reportRows], [recentRegs], [recentReports], [growthRows]] = await Promise.all([
+      db.execute('SELECT COUNT(*) AS totalUsers FROM users WHERE role = "User"'),
+      db.execute('SELECT COUNT(*) AS activeMatches FROM matches'),
+      db.execute('SELECT COUNT(*) AS messagestoday FROM messages WHERE DATE(sent_at) = CURDATE()'),
+      db.execute('SELECT COUNT(*) AS pendingReports FROM reports WHERE status = "Pending"'),
+      db.execute('SELECT COUNT(*) AS pendingUsers FROM users WHERE role = "User" AND status = "Pending"'),
+      db.execute(`SELECT status, COUNT(*) AS count FROM users WHERE role = 'User' GROUP BY status`),
+      db.execute('SELECT COUNT(*) AS todayMatches FROM matches WHERE DATE(created_at) = CURDATE()'),
+      db.execute('SELECT COUNT(*) AS weekMatches FROM matches WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)'),
+      db.execute('SELECT COUNT(*) AS likeCount FROM interactions WHERE action_type = "Like"'),
+      db.execute(`SELECT status, COUNT(*) AS count FROM reports GROUP BY status`),
+      db.execute(`
       SELECT u.full_name, u.created_at AS event_time, 'New user registration' AS event_type
       FROM users u WHERE u.role = 'User' ORDER BY u.created_at DESC LIMIT 5
-    `);
-    const [recentReports] = await db.execute(`
+    `),
+      db.execute(`
       SELECT u.full_name, r.created_at AS event_time, 'Reported inappropriate content' AS event_type
       FROM reports r JOIN users u ON r.reporter_id = u.user_id ORDER BY r.created_at DESC LIMIT 5
-    `);
-    const recentActivity = [...recentRegs, ...recentReports]
-      .sort((a, b) => new Date(b.event_time) - new Date(a.event_time)).slice(0, 10);
-
-    const [growthRows] = await db.execute(`
+    `),
+      db.execute(`
       SELECT DATE(created_at) AS day, COUNT(*) AS count FROM users
       WHERE role = 'User' AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
       GROUP BY DATE(created_at) ORDER BY day ASC
-    `);
+    `),
+    ]);
+    
+    
+    
+    
+
+    
+    const accountStatus = { Pending: 0, Active: 0, Frozen: 0, Suspended: 0, Banned: 0 };
+    statusRows.forEach(r => { accountStatus[r.status] = r.count; });
+
+    
+    
+    
+    const matchRate = likeCount > 0 ? Math.round((activeMatches / likeCount) * 100) : 0;
+
+    
+    const reportStats = { Pending: 0, Resolved: 0 };
+    reportRows.forEach(r => { reportStats[r.status] = r.count; });
+
+    
+    
+    const recentActivity = [...recentRegs, ...recentReports]
+      .sort((a, b) => new Date(b.event_time) - new Date(a.event_time)).slice(0, 10);
+
+    
 
     res.json({
       totalUsers, activeMatches, messagestoday, pendingReports, pendingUsers,

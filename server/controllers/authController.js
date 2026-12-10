@@ -1,3 +1,4 @@
+const uploadImage = require('../config/cloudinary');
 const User   = require('../models/userModel');
 const db     = require('../config/db');
 const bcrypt = require('bcryptjs');
@@ -12,6 +13,10 @@ exports.register = async (req, res) => {
     if (!full_name || !email || !password || !gender) {
       connection.release();
       return res.status(400).json({ message: 'Full name, email, password, and gender are required.' });
+    }
+    if (!(parseInt(age, 10) >= 18)) {
+      connection.release();
+      return res.status(400).json({ message: 'You must be at least 18 years old to register.' });
     }
     if (password.length < 6) {
       connection.release();
@@ -29,7 +34,7 @@ exports.register = async (req, res) => {
     const password_hash = await bcrypt.hash(password, 10);
 
     const picturePath = req.file
-      ? `/uploads/${req.file.filename}`
+      ? await uploadImage(req.file.path)
       : `https://ui-avatars.com/api/?name=${encodeURIComponent(full_name)}&background=b44fdf&color=fff&size=150`;
 
     // NEW ACCOUNTS start as "Pending" — admin must approve before they can log in

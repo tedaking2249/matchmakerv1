@@ -7,6 +7,20 @@ const { protect } = require('../middleware/authMiddleware');
  * GET /api/messages/:matchId
  * Fetch all messages for a given match (both users must be part of it)
  */
+router.get('/unread-count', protect, async (req, res) => {
+  try {
+    const me = req.user.id;
+    const [rows] = await db.execute(
+      'SELECT COUNT(*) AS count FROM messages msg JOIN matches m ON m.match_id = msg.match_id WHERE (m.user_one_id = ? OR m.user_two_id = ?) AND msg.sender_id != ? AND msg.is_read = 0',
+      [me, me, me]
+    );
+    res.json({ count: Number(rows[0].count) });
+  } catch (error) {
+    console.error('Unread count error:', error);
+    res.status(500).json({ error: 'Failed to count messages' });
+  }
+});
+
 router.get('/:matchId', protect, async (req, res) => {
   try {
     const userId  = req.user.id;
@@ -19,6 +33,11 @@ router.get('/:matchId', protect, async (req, res) => {
     );
     if (matchCheck.length === 0)
       return res.status(403).json({ error: 'Access denied' });
+    await db.execute(
+      'UPDATE messages SET is_read = 1 WHERE match_id = ? AND sender_id != ? AND is_read = 0',
+      [matchId, userId]
+    );
+
 
     const [messages] = await db.execute(
       `SELECT message_id, sender_id, message_text, is_read, sent_at

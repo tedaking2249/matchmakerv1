@@ -1,3 +1,4 @@
+const uploadImage = require('../config/cloudinary');
 const express  = require('express');
 const router   = express.Router();
 const db       = require('../config/db');
@@ -59,7 +60,7 @@ router.put('/profile/update', protect, upload.single('profile_picture'), async (
   try {
     const { bio, university } = req.body;
     if (req.file) {
-      const pictureUrl = `/uploads/${req.file.filename}`;
+      const pictureUrl = await uploadImage(req.file.path);
       await db.execute(
         'UPDATE profiles SET bio = ?, profile_picture = ?, university = ? WHERE user_id = ?',
         [bio, pictureUrl, university, req.user.id]
@@ -123,6 +124,28 @@ router.post('/report', protect, async (req, res) => {
   } catch (error) {
     console.error('Report Error:', error);
     res.status(500).json({ error: 'Failed to submit report', detail: error.message });
+  }
+});
+
+router.post('/block', protect, async (req, res) => {
+  try {
+    const me = req.user.id;
+    const other = parseInt(req.body.blocked_id, 10);
+    if (!other || other === me) return res.status(400).json({ error: 'Invalid user' });
+    for (const pair of [[me, other], [other, me]]) {
+      await db.execute(
+        "INSERT INTO interactions (sender_id, receiver_id, action_type) VALUES (?, ?, 'Skip') ON CONFLICT (sender_id, receiver_id) DO UPDATE SET action_type = 'Skip'",
+        pair
+      );
+    }
+    await db.execute(
+      'DELETE FROM matches WHERE (user_one_id = ? AND user_two_id = ?) OR (user_one_id = ? AND user_two_id = ?)',
+      [me, other, other, me]
+    );
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Block Error:', error);
+    res.status(500).json({ error: 'Failed to block user' });
   }
 });
 
