@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Navbar from '../../components/common/Navbar';
 import styles from './MatchesPage.module.css';
+import PhotoViewer from '../../components/common/PhotoViewer';
 
 // FIX: component was named "HomePage" — renamed to "MatchesPage"
 const MatchesPage = () => {
@@ -10,6 +11,7 @@ const MatchesPage = () => {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState('');
   const navigate = useNavigate();
+  const [viewId, setViewId] = useState(null);
 
   useEffect(() => {
     const fetchMatches = async () => {
@@ -49,6 +51,7 @@ const MatchesPage = () => {
   return (
     <div className={styles.pageWrapper}>
       <Navbar />
+      {viewId && <PhotoViewer userId={viewId} onClose={() => setViewId(null)} />}
       <div className={styles.matchesContent}>
         <div className={styles.header}>
           <h1>Your Matches ❤️</h1>
@@ -65,6 +68,8 @@ const MatchesPage = () => {
                   <img
                     src={match.profile_picture || 'https://via.placeholder.com/80'}
                     alt={match.full_name}
+                    onClick={() => setViewId(match.user_id)}
+                    style={{ cursor: 'pointer' }}
                   />
                 </div>
 

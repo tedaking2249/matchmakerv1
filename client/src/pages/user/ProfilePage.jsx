@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/common/Navbar';
 import api from '../../api/axios';
 import styles from './ProfilePage.module.css';
+import PhotoViewer from '../../components/common/PhotoViewer';
 
 const ProfilePage = () => {
   const [profile,  setProfile]  = useState(null);
@@ -13,6 +14,7 @@ const ProfilePage = () => {
     profileVisibility:  true,
   });
   const navigate = useNavigate();
+  const [showPhotos, setShowPhotos] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -76,6 +78,8 @@ const ProfilePage = () => {
                 src={profile?.profile_picture || 'https://via.placeholder.com/150'}
                 alt="Profile"
                 className={styles.mainAvatar}
+                onClick={() => setShowPhotos(true)}
+                style={{ cursor: 'pointer' }}
               />
             </div>
             <h2 className={styles.cardName}>
@@ -85,6 +89,15 @@ const ProfilePage = () => {
               {profile?.major      && <p><span>🎓</span> {profile.major}</p>}
               {profile?.university && <p><span>📍</span> {profile.university}</p>}
             </div>
+            <button className={styles.editBtn} style={{ marginBottom: 10 }} onClick={() => setShowPhotos(true)}>
+              My Photos (add or delete)
+            </button>
+            {showPhotos && (
+              <PhotoViewer
+                onClose={() => setShowPhotos(false)}
+                onChange={(url) => setProfile(prev => ({ ...prev, profile_picture: url }))}
+              />
+            )}
             <button className={styles.editBtn} onClick={() => navigate('/profile/edit')}>
               <span className={styles.editIcon}>📝</span> Edit Profile
             </button>
