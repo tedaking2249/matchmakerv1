@@ -35,12 +35,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
   html body [class*="_adminWrapper_"] [class*="_pageHeader_"] { flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
   html body [class*="_adminWrapper_"] [class*="_pageTitle_"] { font-size: 1.5rem; }
-  html body [class*="_adminWrapper_"] [class*="_statsGrid_"] { grid-template-columns: 1fr 1fr; gap: 12px; }
-  html body [class*="_adminWrapper_"] [class*="_midRow_"],
-  html body [class*="_adminWrapper_"] [class*="_bottomRow_"],
   html body [class*="_adminWrapper_"] [class*="_summaryGrid_"] { grid-template-columns: 1fr; gap: 14px; }
-  html body [class*="_adminWrapper_"] [class*="_statCard_"] { padding: 16px 14px; gap: 10px; }
-  html body [class*="_adminWrapper_"] [class*="_pendingAlert_"] { flex-direction: column; align-items: flex-start; gap: 10px; }
 
   html body [class*="_adminWrapper_"] [class*="_toolbar_"] { flex-wrap: wrap; }
   html body [class*="_adminWrapper_"] [class*="_searchWrap_"] { flex: 1 1 100%; }
@@ -79,11 +74,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   html body [class*="_modalActions_"] { flex-wrap: wrap; gap: 8px; }
   html body [class*="_modalActions_"] button { flex: 1 1 45%; }
 
-  html body [class*="_profileLayout_"] { grid-template-columns: 1fr; padding: 0 14px; gap: 18px; }
-  html body [class*="_profileCard_"] { padding: 24px 18px; }
-  html body [class*="_mainTitle_"] { font-size: 2rem; }
-  html body [class*="_headerSection_"] { padding: 24px 14px; }
-
   html body [class*="_matchesContent_"] { padding: 20px 14px; }
   html body [class*="_matchesGrid_"] { grid-template-columns: 1fr; gap: 16px; }
 
@@ -105,11 +95,4 @@ button, a { -webkit-tap-highlight-color: transparent; }
   html body [class*="_heroCard_"] [class*="_features_"] { flex-wrap: wrap; gap: 10px 16px; margin-top: 30px; }
   html body [class*="_heroCard_"] [class*="_primaryBtn_"] { padding: 15px 36px; }
   html body .Toastify__toast-container { padding: 8px; width: 100%; left: 0; right: 0; }
-}
-
-@media (max-width: 520px) {
-  html body [class*="_adminWrapper_"] [class*="_statsGrid_"] { grid-template-columns: 1fr; }
-  html body [class*="_infoGrid_"] { grid-template-columns: 1fr; gap: 16px; }
-  html body [class*="_mainTitle_"] { font-size: 1.7rem; }
-  html body [class*="_avatarWrapper_"] { width: 140px; height: 140px; }
 }
