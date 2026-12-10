@@ -1,5 +1,5 @@
-﻿/* mobile.css - responsive layer for phones/tablets. Loaded LAST from main.jsx. */
-html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+/* mobile.css - responsive layer for phones/tablets. Loaded LAST from main.jsx. */
+html, body { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
 img, video, canvas, svg { max-width: 100%; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
@@ -62,6 +62,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(2),
   html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(3) { font-size: .82rem; }
   html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(5) { text-align: right; }
+  html body [class*="_adminWrapper_"] [class*="_table_"] td[colspan] { padding: 36px 16px; text-align: center; }
+  html body [class*="_adminWrapper_"] [class*="_dropdown_"] { z-index: 1100; }
 
   html body [class*="_adminWrapper_"] [class*="_pagination_"] { flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
   html body [class*="_adminWrapper_"] [class*="_paginationBtns_"] { justify-content: center; }
@@ -85,9 +87,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   html body [class*="_matchesContent_"] { padding: 20px 14px; }
   html body [class*="_matchesGrid_"] { grid-template-columns: 1fr; gap: 16px; }
 
+  html body [class*="_chatWrapper_"] {
+    height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+  }
   html body [class*="_chatContainer_"] {
     margin: 0 auto; width: 100%; border-radius: 0;
-    height: calc(100vh - 64px); height: calc(100dvh - 64px);
+    flex: 1; height: auto; min-height: 0;
   }
   html body [class*="_inputArea_"] { padding-bottom: calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
   html body [class*="_chatHeader_"] { gap: 8px; padding: 10px 12px; }
@@ -99,6 +104,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   html body [class*="_heroCard_"] [class*="_title_"] { font-size: 1.9rem; }
   html body [class*="_heroCard_"] [class*="_features_"] { flex-wrap: wrap; gap: 10px 16px; margin-top: 30px; }
   html body [class*="_heroCard_"] [class*="_primaryBtn_"] { padding: 15px 36px; }
+  html body .Toastify__toast-container { padding: 8px; width: 100%; left: 0; right: 0; }
 }
 
 @media (max-width: 520px) {
