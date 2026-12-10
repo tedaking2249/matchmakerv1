@@ -2,15 +2,13 @@ const express  = require('express');
 const router   = express.Router();
 const multer   = require('multer');
 const path     = require('path');
-const fs       = require('fs');
+const os       = require('os');
 const { register, login } = require('../controllers/authController');
 
 /* ── Multer for registration profile photo upload ──
-   CHANGE: register now accepts an optional profile_picture file.
-   Stored in the same /uploads directory used by userRoutes.
+   Uses os.tmpdir() so it works on both local dev and read-only serverless filesystems.
 ── */
-const uploadDir = path.join(__dirname, '..', 'uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+const uploadDir = os.tmpdir();
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
