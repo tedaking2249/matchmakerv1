@@ -1,4 +1,4 @@
-const uploadImage = require('../config/cloudinary');
+﻿const uploadImage = require('../config/cloudinary');
 const User   = require('../models/userModel');
 const db     = require('../config/db');
 const bcrypt = require('bcryptjs');
@@ -125,7 +125,7 @@ exports.login = async (req, res) => {
         email:   user.email,
         role:    user.role,
         status:  user.status,
-        picture: profilePicture,
+        picture: profilePicture, profile_picture: profilePicture,
       },
     });
 
@@ -134,3 +134,4 @@ exports.login = async (req, res) => {
     return res.status(500).json({ message: 'Login failed.', detail: error.message });
   }
 };
+

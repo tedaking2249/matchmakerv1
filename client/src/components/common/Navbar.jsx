@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation }      from 'react-router-dom';
 import api                                      from '../../api/axios';
 import styles                                   from './Navbar.module.css';
@@ -17,6 +17,11 @@ const Navbar = () => {
     try   { return JSON.parse(localStorage.getItem('user')) || null; }
     catch { return null; }
   });
+
+  const [savedPicture, setSavedPicture] = useState('');
+  useEffect(() => {
+    api.get('/users/profile').then(res => setSavedPicture(res.data.profile_picture || '')).catch(() => {});
+  }, []);
 
   /* Fetch unread notification count */
   useEffect(() => {
@@ -121,7 +126,7 @@ const Navbar = () => {
             <span className={styles.userUni}>{user?.university || 'University'}</span>
           </div>
           <img
-            src={user?.profile_picture || 'https://via.placeholder.com/40'}
+            src={savedPicture || user?.profile_picture || user?.picture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user?.full_name || user?.name || 'Student')}
             alt="Profile"
             className={styles.avatar}
           />
@@ -160,3 +165,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
