@@ -50,6 +50,7 @@ app.use('/api/matches',       matchRoutes);
 app.use('/api/users',         userRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/messages',      messageRoutes);
+app.use('/api/photos',        require('./routes/photoRoutes'));
 app.use('/api/admin',         adminRoutes);
 
 // Debug route — verify admin DB row without logging in

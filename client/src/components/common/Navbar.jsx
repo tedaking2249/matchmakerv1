@@ -2,6 +2,7 @@
 import { Link, useNavigate, useLocation }      from 'react-router-dom';
 import api                                      from '../../api/axios';
 import styles                                   from './Navbar.module.css';
+import PhotoViewer from './PhotoViewer';
 
 const Navbar = () => {
   const navigate   = useNavigate();
@@ -22,6 +23,13 @@ const Navbar = () => {
   useEffect(() => {
     api.get('/users/profile').then(res => setSavedPicture(res.data.profile_picture || '')).catch(() => {});
   }, []);
+
+  const [showPhotos, setShowPhotos] = useState(false);
+  const photoChanged = (url) => {
+    setSavedPicture(url);
+    const saved = JSON.parse(localStorage.getItem('user') || '{}');
+    localStorage.setItem('user', JSON.stringify({ ...saved, picture: url, profile_picture: url }));
+  };
 
   /* Fetch unread notification count */
   useEffect(() => {
@@ -129,6 +137,7 @@ const Navbar = () => {
             src={savedPicture || user?.profile_picture || user?.picture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user?.full_name || user?.name || 'Student')}
             alt="Profile"
             className={styles.avatar}
+            onClick={(e) => { e.stopPropagation(); setShowPhotos(true); }}
           />
 
           {showDropdown && (
@@ -160,6 +169,7 @@ const Navbar = () => {
       {mobileOpen && (
         <div className={styles.overlay} onClick={() => setMobileOpen(false)} />
       )}
+      {showPhotos && <PhotoViewer onClose={() => setShowPhotos(false)} onChange={photoChanged} />}
     </nav>
   );
 };

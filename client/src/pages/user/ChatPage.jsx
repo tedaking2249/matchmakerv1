@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Navbar from '../../components/common/Navbar';
 import styles from './ChatPage.module.css';
+import PhotoViewer from '../../components/common/PhotoViewer';
 
 // FIX: Report reasons including Scam
 const REPORT_REASONS = [
@@ -15,6 +16,7 @@ const REPORT_REASONS = [
 
 const ChatPage = () => {
   const { receiverId } = useParams();
+  const [showPhotos, setShowPhotos] = useState(false);
   const navigate       = useNavigate();
 
   const [messages,   setMessages]   = useState([]);
@@ -199,8 +201,11 @@ const ChatPage = () => {
             src={receiver?.profile_picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(receiver?.full_name || 'User')}&background=b44fdf&color=fff&size=80`}
             alt="avatar"
             className={styles.headerAvatar}
+            onClick={() => setShowPhotos(true)}
+            style={{ cursor: 'pointer' }}
             onError={e => { e.target.src = `https://ui-avatars.com/api/?name=User&background=b44fdf&color=fff&size=80`; }}
           />
+          {showPhotos && <PhotoViewer userId={receiverId} onClose={() => setShowPhotos(false)} />}
           <div className={styles.headerInfo}>
             <h4>{receiver?.full_name || 'Your Match'}</h4>
             <span className={styles.matchedLabel}>💜 Matched</span>
