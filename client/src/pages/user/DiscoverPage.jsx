@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Navbar from '../../components/common/Navbar';
@@ -120,7 +120,7 @@ const DiscoverPage = () => {
         </div>
 
         {profile ? (
-          <div className={`${styles.discoveryCard} ${actionClass}`}>
+          <div key={profile.user_id} className={`${styles.discoveryCard} ${actionClass}`}>
 
             <div className={styles.imageSection}>
               <img

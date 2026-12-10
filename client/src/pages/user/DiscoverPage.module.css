@@ -351,3 +351,13 @@
   .likeBtn      { width: 70px; height: 70px; font-size: 1.6rem; }
   .skipBtn, .superLikeBtn { width: 54px; height: 54px; }
 }
+/* Fixed-size card so the buttons stay in place */
+.mainContainer { padding: 16px 16px 12px; overflow: hidden; }
+.heroText { margin-bottom: 12px; }
+.heroText h1 { font-size: 1.7rem; margin-bottom: 0; }
+.discoveryCard { display: flex; flex-direction: column; height: calc(100vh - 180px); height: calc(100dvh - 180px); min-height: 480px; max-height: 760px; }
+.imageSection { height: 50%; flex-shrink: 0; }
+.infoSection { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 18px 24px 0; }
+.infoSection > * { flex-shrink: 0; }
+.actionRow { position: sticky; bottom: 28px; margin: auto 0 0; padding: 10px 0 6px; background: white; }
+.footerText { position: sticky; bottom: 0; height: 28px; line-height: 28px; background: white; }
