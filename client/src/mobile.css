@@ -1,0 +1,109 @@
+﻿/* mobile.css - responsive layer for phones/tablets. Loaded LAST from main.jsx. */
+html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+img, video, canvas, svg { max-width: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 900px) {
+  html body input, html body textarea, html body select { font-size: 16px; }
+
+  html body [class*="_sidebar_"] {
+    position: fixed; top: auto; bottom: 0; left: 0; right: 0;
+    width: 100%; min-height: 0; height: auto;
+    flex-direction: row; align-items: stretch;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-right: 0; border-top: 1px solid #eee;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.07);
+    z-index: 1000;
+  }
+  html body [class*="_sidebar_"] > [class*="_logo_"] { display: none; }
+  html body [class*="_sidebar_"] > [class*="_nav_"] {
+    flex: 1; flex-direction: row; padding: 0; gap: 2px; justify-content: space-around;
+  }
+  html body [class*="_sidebar_"] [class*="_navItem_"] {
+    flex: 1; flex-direction: column; justify-content: center; align-items: center;
+    gap: 3px; padding: 8px 2px; font-size: .66rem; text-align: center; line-height: 1.15;
+  }
+  html body [class*="_sidebar_"] [class*="_logoutBtn_"] {
+    margin: 0; padding: 8px 10px; flex-direction: column; gap: 3px;
+    font-size: .66rem; align-items: center; justify-content: center;
+  }
+
+  html body [class*="_adminWrapper_"] { flex-direction: column; }
+  html body [class*="_adminWrapper_"] > [class*="_mainContent_"] {
+    margin-left: 0; width: 100%; min-width: 0;
+    padding: 20px 14px calc(96px + env(safe-area-inset-bottom));
+  }
+  html body [class*="_adminWrapper_"] [class*="_pageHeader_"] { flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  html body [class*="_adminWrapper_"] [class*="_pageTitle_"] { font-size: 1.5rem; }
+  html body [class*="_adminWrapper_"] [class*="_statsGrid_"] { grid-template-columns: 1fr 1fr; gap: 12px; }
+  html body [class*="_adminWrapper_"] [class*="_midRow_"],
+  html body [class*="_adminWrapper_"] [class*="_bottomRow_"],
+  html body [class*="_adminWrapper_"] [class*="_summaryGrid_"] { grid-template-columns: 1fr; gap: 14px; }
+  html body [class*="_adminWrapper_"] [class*="_statCard_"] { padding: 16px 14px; gap: 10px; }
+  html body [class*="_adminWrapper_"] [class*="_pendingAlert_"] { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+  html body [class*="_adminWrapper_"] [class*="_toolbar_"] { flex-wrap: wrap; }
+  html body [class*="_adminWrapper_"] [class*="_searchWrap_"] { flex: 1 1 100%; }
+  html body [class*="_adminWrapper_"] [class*="_filterRow_"] { flex-wrap: wrap; gap: 8px; }
+
+  html body [class*="_adminWrapper_"] [class*="_table_"] thead { display: none; }
+  html body [class*="_adminWrapper_"] [class*="_table_"],
+  html body [class*="_adminWrapper_"] [class*="_table_"] tbody { display: block; width: 100%; }
+  html body [class*="_adminWrapper_"] [class*="_table_"] tr {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px 10px;
+    padding: 14px; border-bottom: 1px solid #f3f3f3; align-items: center;
+  }
+  html body [class*="_adminWrapper_"] [class*="_table_"] td {
+    display: block; padding: 0; border: 0; min-width: 0; word-break: break-word;
+  }
+  html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(1),
+  html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(2),
+  html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(3) { grid-column: 1 / -1; }
+  html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(2),
+  html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(3) { font-size: .82rem; }
+  html body [class*="_adminWrapper_"] [class*="_table_"] td:nth-child(5) { text-align: right; }
+
+  html body [class*="_adminWrapper_"] [class*="_pagination_"] { flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+  html body [class*="_adminWrapper_"] [class*="_paginationBtns_"] { justify-content: center; }
+
+  html body [class*="_adminWrapper_"] [class*="_reportCard_"] { padding: 14px; }
+  html body [class*="_adminWrapper_"] [class*="_reportUsers_"] { flex-wrap: wrap; gap: 10px; }
+  html body [class*="_adminWrapper_"] [class*="_reportMeta_"] { flex-wrap: wrap; gap: 8px; }
+  html body [class*="_modalOverlay_"] { padding: 10px; align-items: flex-end; }
+  html body [class*="_modalOverlay_"] [class*="_modal_"] {
+    max-height: 92dvh; overflow-y: auto; padding: 18px 16px; border-radius: 18px;
+  }
+  html body [class*="_modalUsers_"] { grid-template-columns: 1fr; gap: 12px; }
+  html body [class*="_modalActions_"] { flex-wrap: wrap; gap: 8px; }
+  html body [class*="_modalActions_"] button { flex: 1 1 45%; }
+
+  html body [class*="_profileLayout_"] { grid-template-columns: 1fr; padding: 0 14px; gap: 18px; }
+  html body [class*="_profileCard_"] { padding: 24px 18px; }
+  html body [class*="_mainTitle_"] { font-size: 2rem; }
+  html body [class*="_headerSection_"] { padding: 24px 14px; }
+
+  html body [class*="_matchesContent_"] { padding: 20px 14px; }
+  html body [class*="_matchesGrid_"] { grid-template-columns: 1fr; gap: 16px; }
+
+  html body [class*="_chatContainer_"] {
+    margin: 0 auto; width: 100%; border-radius: 0;
+    height: calc(100vh - 64px); height: calc(100dvh - 64px);
+  }
+  html body [class*="_inputArea_"] { padding-bottom: calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+  html body [class*="_chatHeader_"] { gap: 8px; padding: 10px 12px; }
+  html body [class*="_reportBtn_"], html body [class*="_blockBtn_"] { padding: 6px 10px; font-size: .75rem; }
+  html body [class*="_bubble_"] { max-width: 85%; }
+  html body [class*="_reportModal_"] { width: calc(100% - 24px); max-height: 90dvh; overflow-y: auto; }
+
+  html body [class*="_heroCard_"] { padding: 36px 20px; border-radius: 28px; }
+  html body [class*="_heroCard_"] [class*="_title_"] { font-size: 1.9rem; }
+  html body [class*="_heroCard_"] [class*="_features_"] { flex-wrap: wrap; gap: 10px 16px; margin-top: 30px; }
+  html body [class*="_heroCard_"] [class*="_primaryBtn_"] { padding: 15px 36px; }
+}
+
+@media (max-width: 520px) {
+  html body [class*="_adminWrapper_"] [class*="_statsGrid_"] { grid-template-columns: 1fr; }
+  html body [class*="_infoGrid_"] { grid-template-columns: 1fr; gap: 16px; }
+  html body [class*="_mainTitle_"] { font-size: 1.7rem; }
+  html body [class*="_avatarWrapper_"] { width: 140px; height: 140px; }
+}
