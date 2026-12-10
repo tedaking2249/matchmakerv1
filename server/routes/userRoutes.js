@@ -1,4 +1,4 @@
-const uploadImage = require('../config/cloudinary');
+﻿const uploadImage = require('../config/cloudinary');
 const express  = require('express');
 const router   = express.Router();
 const db       = require('../config/db');
@@ -7,7 +7,7 @@ const path     = require('path');
 const fs       = require('fs');
 const { protect } = require('../middleware/authMiddleware');
 
-const uploadDir = path.join(__dirname, '..', 'uploads');
+const uploadDir = require('os').tmpdir();
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
@@ -150,3 +150,4 @@ router.post('/block', protect, async (req, res) => {
 });
 
 module.exports = router;
+
