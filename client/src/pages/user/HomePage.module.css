@@ -424,3 +424,15 @@
   .footerText { position: sticky; bottom: 0; height: 28px; line-height: 28px; margin: 0; background: white; }
   .emptyState { min-height: 0; overflow-y: auto; }
 }
+
+/* Larger screens: same card height for every profile, so the page cannot jump */
+@media (min-width: 681px) {
+  .mainContent { overflow: hidden; }
+  .discoveryCard { display: flex; flex-direction: column; height: 760px; }
+  .imageSection { flex-shrink: 0; }
+  .infoSection { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 20px 32px 0; }
+  .infoSection > * { flex-shrink: 0; }
+  .actionRow { position: sticky; bottom: 28px; margin: auto 0 0; padding: 8px 0 6px; background: white; }
+  .footerText { position: sticky; bottom: 0; height: 28px; line-height: 28px; margin: 0; background: white; }
+  .emptyState { min-height: 760px; }
+}
