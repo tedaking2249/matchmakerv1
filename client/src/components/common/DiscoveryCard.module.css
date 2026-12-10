@@ -1,0 +1,495 @@
+.discoveryCard {
+  width: 100%;
+  max-width: 650px;
+  background: white;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dailySpark {
+  border: 3px solid #ff49db;
+}
+
+.swipeRight {
+  transform: translateX(120%) rotate(20deg);
+  opacity: 0;
+}
+
+.swipeLeft {
+  transform: translateX(-120%) rotate(-20deg);
+  opacity: 0;
+}
+
+/* ── Image & Photo Carousel ── */
+.imageSection {
+  position: relative;
+  height: 390px;
+  flex-shrink: 0;
+  background: #241930;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.profileImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoBars {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+}
+
+.photoBar {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.38);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.photoBarActive {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.tapZone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  z-index: 3;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tapLeft {
+  left: 0;
+  justify-content: flex-start;
+}
+
+.tapRight {
+  right: 0;
+  justify-content: flex-end;
+}
+
+.navChevron {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.imageSection:hover .navChevron,
+.tapZone:focus-visible .navChevron {
+  opacity: 1;
+}
+
+/* ── Top Badges ── */
+.badgeRow {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.badgeRowWithBars {
+  top: 22px;
+}
+
+.leftBadges,
+.rightBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rightBadges {
+  justify-content: flex-end;
+}
+
+.sparkTag {
+  background: #ff49db;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.statusBadge {
+  background: #00c85d;
+  color: white;
+  padding: 5px 11px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  background: white;
+  border-radius: 50%;
+}
+
+.verifiedBadge {
+  background: rgba(37, 99, 235, 0.92);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.photoCounter {
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.matchBadge {
+  background: white;
+  color: #a349a4;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Bottom Photo Text Overlay ── */
+.imageOverlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 42px 24px 18px;
+  background: linear-gradient(
+    to top,
+    rgba(16, 10, 26, 0.9) 0%,
+    rgba(16, 10, 26, 0.52) 55%,
+    transparent 100%
+  );
+  color: white;
+  pointer-events: none;
+}
+
+.nameHeading {
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+  line-height: 1.2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.metaLine {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.93);
+  margin: 2px 0 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ── Scrollable Body & Sticky Action Bar ── */
+.infoSection {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 28px 0;
+}
+
+.infoSection > * {
+  flex-shrink: 0;
+}
+
+.infoSection h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 8px;
+}
+
+.about {
+  margin-bottom: 16px;
+}
+
+.bioText {
+  color: #4b5563;
+  line-height: 1.55;
+  font-size: 0.95rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.mutedText {
+  color: #9ca3af;
+}
+
+.bioClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.readMoreBtn {
+  background: none;
+  border: none;
+  color: #a349a4;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 0 0;
+  cursor: pointer;
+}
+
+.interestsBlock {
+  margin-bottom: 14px;
+}
+
+.tagGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  background: #f0edff;
+  color: #7a5af8;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.mutualTag {
+  background: #a349a4;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(163, 73, 164, 0.28);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.emptyInterestPill {
+  display: inline-block;
+  background: #f5f3f7;
+  color: #8b8594;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.mutualNote {
+  color: #a349a4;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.actionRow {
+  position: sticky;
+  bottom: 28px;
+  margin: auto 0 0;
+  padding: 10px 0 6px;
+  background: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.skipBtn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: white;
+  border: 1.5px solid #eee;
+  font-size: 1.3rem;
+  color: #999;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.skipBtn:hover {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+  transform: scale(1.08);
+}
+
+.likeBtn {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f72585, #7209b7);
+  border: none;
+  color: white;
+  font-size: 1.85rem;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(114, 9, 183, 0.35);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.likeBtn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 12px 28px rgba(114, 9, 183, 0.45);
+}
+
+.superLikeBtn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: white;
+  border: 1.5px solid #f0edff;
+  font-size: 1.3rem;
+  color: #a349a4;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.superLikeBtn:hover {
+  border-color: #a349a4;
+  transform: scale(1.08);
+}
+
+.footerText {
+  position: sticky;
+  bottom: 0;
+  height: 28px;
+  line-height: 28px;
+  margin: 0;
+  background: white;
+  text-align: center;
+  color: #b8b2c2;
+  font-size: 0.8rem;
+}
+
+@media (min-width: 681px) {
+  .discoveryCard {
+    height: 760px;
+  }
+}
+
+@media (max-width: 680px) {
+  .discoveryCard {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    border-radius: 22px;
+  }
+
+  .imageSection {
+    height: 44%;
+    min-height: 210px;
+  }
+
+  .badgeRow {
+    top: 12px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .badgeRowWithBars {
+    top: 18px;
+  }
+
+  .sparkTag,
+  .statusBadge,
+  .verifiedBadge,
+  .matchBadge {
+    font-size: 0.72rem;
+    padding: 4px 9px;
+  }
+
+  .imageOverlay {
+    padding: 28px 14px 12px;
+  }
+
+  .nameHeading {
+    font-size: 1.3rem;
+  }
+
+  .metaLine {
+    font-size: 0.82rem;
+  }
+
+  .infoSection {
+    padding: 14px 16px 0;
+  }
+
+  .actionRow {
+    gap: 18px;
+  }
+
+  .likeBtn {
+    width: 68px;
+    height: 68px;
+    font-size: 1.6rem;
+  }
+
+  .skipBtn,
+  .superLikeBtn {
+    width: 52px;
+    height: 52px;
+    font-size: 1.15rem;
+  }
+}

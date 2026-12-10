@@ -260,6 +260,7 @@
    ============================================================ */
 
 @media (max-width: 600px) {
+  .container { padding: 20px 14px 40px; }
   .editCard {
     padding: 28px 18px;
     border-radius: 18px;

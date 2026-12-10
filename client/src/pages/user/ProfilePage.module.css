@@ -1,7 +1,22 @@
 .pageContainer {
   background-color: #fdfbff;
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   padding-bottom: 50px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  font-size: 1.15rem;
+  color: #a349a4;
+  padding: 0 16px;
+  text-align: center;
 }
 
 .headerSection {
@@ -10,7 +25,7 @@
 }
 
 .mainTitle {
-  color: #a349a4; /* Prototype Purple */
+  color: #a349a4;
   font-size: 2.8rem;
   font-weight: 900;
   margin: 0;
@@ -24,19 +39,34 @@
 
 .profileLayout {
   display: grid;
-  grid-template-columns: 380px 1fr;
+  grid-template-columns: 380px minmax(0, 1fr);
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   gap: 30px;
   padding: 0 20px;
 }
 
+.leftCol,
+.rightCol {
+  min-width: 0;
+  width: 100%;
+}
+
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
 .profileCard {
   background: white;
   border-radius: 24px;
   padding: 40px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
   text-align: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .avatarWrapper {
@@ -54,27 +84,34 @@
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid white;
+  cursor: pointer;
 }
 
 .cardName {
   font-size: 1.8rem;
   font-weight: 800;
   color: #333;
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .cardMeta {
   color: #666;
   margin: 15px 0;
+  min-width: 0;
 }
 
 .cardMeta p {
   margin: 5px 0;
   font-weight: 500;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .editBtn {
   width: 100%;
-  padding: 14px;
+  padding: 14px 16px;
   background: linear-gradient(90deg, #ff49db, #a349a4);
   color: white;
   border: none;
@@ -87,6 +124,11 @@
   align-items: center;
   gap: 10px;
   transition: transform 0.2s;
+  box-sizing: border-box;
+}
+
+.photoBtn {
+  margin-bottom: 10px;
 }
 
 .editBtn:active { transform: scale(0.98); }
@@ -95,27 +137,64 @@
   background: white;
   border-radius: 24px;
   padding: 30px;
-  margin-bottom: 25px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  min-width: 0;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cardTitleRow .cardTitle {
+  margin-bottom: 0;
 }
 
 .cardTitle {
   font-size: 1.25rem;
   font-weight: 700;
   color: #333;
-  margin-bottom: 20px;
+  margin: 0 0 20px;
+}
+
+.inlineEditBtn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: none;
+  border: 1px solid #a349a4;
+  color: #a349a4;
+  border-radius: 8px;
+  padding: 5px 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.inlineEditBtn:hover {
+  background: #fdf2ff;
 }
 
 .bioText {
   color: #555;
   line-height: 1.6;
   font-size: 1.05rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .infoGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 25px;
+}
+
+.gridBox {
+  min-width: 0;
 }
 
 .gridBox label {
@@ -130,12 +209,16 @@
   font-weight: 700;
   color: #333;
   font-size: 1.1rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .tagList {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  min-width: 0;
 }
 
 .interestTag {
@@ -145,34 +228,63 @@
   border-radius: 12px;
   font-weight: 700;
   font-size: 0.95rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.emptyText {
+  color: #aaa;
+  margin: 0;
 }
 
 .settingRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding: 20px 0;
   border-bottom: 1px solid #f8f8f8;
+  width: 100%;
+  min-width: 0;
 }
 
-.settingRow:last-child { border: none; }
+.settingRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.settingRow:first-of-type {
+  padding-top: 4px;
+}
+
+.settingText {
+  flex: 1;
+  min-width: 0;
+}
 
 .settingText h4 {
   margin: 0;
   font-size: 1.05rem;
   color: #333;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .settingText p {
   margin: 5px 0 0;
   font-size: 0.9rem;
   color: #888;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Custom Toggle Switch */
 .toggleSlot {
   width: 54px;
   height: 28px;
+  flex-shrink: 0;
   background: #e0e0e0;
   border-radius: 14px;
   position: relative;
@@ -189,7 +301,7 @@
   top: 3px;
   left: 3px;
   transition: transform 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .toggleOn {
@@ -198,4 +310,156 @@
 
 .toggleOn .toggleBall {
   transform: translateX(26px);
+}
+
+/* ============================================================
+   TABLET & MOBILE RESPONSIVE (< 900px / < 768px)
+   ============================================================ */
+@media (max-width: 900px) {
+  .headerSection {
+    padding: 24px 16px 18px;
+  }
+
+  .mainTitle {
+    font-size: 2rem;
+  }
+
+  .subTitle {
+    font-size: 0.98rem;
+  }
+
+  .profileLayout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 16px;
+    gap: 16px;
+  }
+
+  .rightCol {
+    gap: 16px;
+  }
+
+  .profileCard {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .contentCard {
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pageContainer {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .headerSection {
+    padding: 20px 16px 14px;
+  }
+
+  .mainTitle {
+    font-size: 1.75rem;
+  }
+
+  .subTitle {
+    font-size: 0.92rem;
+  }
+
+  .profileLayout {
+    padding: 0 16px;
+    gap: 16px;
+  }
+
+  .rightCol {
+    gap: 16px;
+  }
+
+  .profileCard {
+    padding: 24px 16px;
+    border-radius: 18px;
+  }
+
+  .avatarWrapper {
+    width: 136px;
+    height: 136px;
+    margin-bottom: 16px;
+  }
+
+  .cardName {
+    font-size: 1.45rem;
+  }
+
+  .cardMeta {
+    margin: 10px 0 16px;
+    font-size: 0.92rem;
+  }
+
+  .editBtn {
+    padding: 12px 14px;
+    font-size: 0.95rem;
+  }
+
+  .contentCard {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .cardTitle {
+    font-size: 1.12rem;
+    margin-bottom: 14px;
+  }
+
+  .cardTitleRow {
+    margin-bottom: 14px;
+  }
+
+  .bioText {
+    font-size: 0.96rem;
+  }
+
+  .infoGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .gridBox p {
+    font-size: 1rem;
+  }
+
+  .tagList {
+    gap: 8px;
+  }
+
+  .interestTag {
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  .settingRow {
+    padding: 14px 0;
+    gap: 12px;
+  }
+
+  .settingText h4 {
+    font-size: 0.96rem;
+  }
+
+  .settingText p {
+    font-size: 0.84rem;
+  }
+
+  .toggleSlot {
+    width: 50px;
+    height: 26px;
+  }
+
+  .toggleBall {
+    width: 20px;
+    height: 20px;
+  }
+
+  .toggleOn .toggleBall {
+    transform: translateX(24px);
+  }
 }

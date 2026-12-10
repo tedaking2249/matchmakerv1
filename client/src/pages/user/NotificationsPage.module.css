@@ -82,6 +82,7 @@
 
 .content {
   flex: 1;
+  min-width: 0;
 }
 
 .notifText {
@@ -89,6 +90,7 @@
   font-weight: 600;
   color: #222;
   font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .date {
@@ -116,4 +118,12 @@
 .empty {
   color: #aaa;
   font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+  .container { margin: 20px auto; padding: 0 14px; }
+  .headerSection { flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .headerSection h2 { font-size: 1.45rem; }
+  .item { padding: 14px; gap: 12px; }
+  .emptyState { padding: 40px 16px; }
 }

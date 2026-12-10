@@ -89,6 +89,7 @@
   cursor: pointer;
   line-height: 1;
   padding: 0 4px;
+  flex-shrink: 0;
   transition: transform 0.15s;
 }
 
@@ -100,6 +101,12 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #a349a4;
+  flex-shrink: 0;
+}
+
+.headerInfo {
+  flex: 1;
+  min-width: 0;
 }
 
 .headerInfo h4 {
@@ -107,6 +114,9 @@
   font-size: 1rem;
   color: #222;
   font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .matchedLabel {
@@ -191,6 +201,7 @@
 
 .inputArea input {
   flex: 1;
+  min-width: 0;
   padding: 12px 18px;
   border-radius: 25px;
   border: 1.5px solid #e8e0ff;
@@ -208,6 +219,7 @@
 .inputArea button {
   width: 48px;
   height: 48px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: linear-gradient(135deg, #f72585, #7209b7);
   color: white;
@@ -231,12 +243,32 @@
 }
 
 @media (max-width: 600px) {
+  .chatWrapper {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
   .chatContainer {
     margin: 0;
     width: 100%;
     border-radius: 0;
-    height: calc(100vh - 70px);
+    flex: 1;
+    height: auto;
+    min-height: 0;
   }
+  .chatHeader { padding: 10px 12px; gap: 8px; }
+  .headerAvatar { width: 36px; height: 36px; }
+  .headerInfo h4 { font-size: 0.92rem; }
+  .sent, .received { max-width: 85%; }
+  .messagesBox { padding: 14px 12px; }
+  .inputArea {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .inputArea input { font-size: 16px; padding: 10px 14px; }
+  .inputArea button { width: 44px; height: 44px; }
+  .notMatched { padding: 24px 16px; height: auto; }
 }
 /* ── Report button in header ── */
 .reportBtn {
@@ -419,10 +451,19 @@
 
 /* New components */
 .emptyChat { flex-direction: column; gap: 10px; color: #888; }
-.icebreaker { max-width: 360px; padding: 11px 18px; border: 1.5px solid #eadcf0; border-radius: 18px; background: #fff; color: #7a2f7b; font-size: 0.88rem; cursor: pointer; transition: all 0.18s; }
+.icebreaker { max-width: min(360px, 100%); padding: 11px 18px; border: 1.5px solid #eadcf0; border-radius: 18px; background: #fff; color: #7a2f7b; font-size: 0.88rem; cursor: pointer; transition: all 0.18s; }
 .icebreaker:hover { background: #a349a4; border-color: #a349a4; color: #fff; }
 
 /* New components */
-.blockBtn { margin-left: auto; padding: 7px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; background: #fff; color: #555; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.blockBtn { margin-left: auto; flex-shrink: 0; padding: 7px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; background: #fff; color: #555; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 .blockBtn:hover { border-color: #555; color: #222; }
-.blockBtn + .reportBtn { margin-left: 8px; }
+.blockBtn + .reportBtn { margin-left: 8px; flex-shrink: 0; }
+
+@media (max-width: 600px) {
+  .blockBtn, .reportBtn { padding: 6px 10px; font-size: 0.75rem; }
+  .blockBtn + .reportBtn { margin-left: 0; }
+  .reportOverlay { padding: 12px; }
+  .reportModal { padding: 20px 16px; max-height: 90dvh; overflow-y: auto; }
+  .reportTextarea { font-size: 16px; }
+  .reportModalActions { flex-wrap: wrap; }
+}

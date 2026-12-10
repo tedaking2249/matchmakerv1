@@ -46,6 +46,35 @@ router.get('/discovery', protect, async (req, res) => {
         '%' + (req.query.university || '') + '%',
         '%' + (req.query.year || '') + '%']);
 
+    if (profiles.length > 0) {
+      try {
+        const ids = profiles.map(p => p.user_id);
+        const placeholders = ids.map(() => '?').join(',');
+        const [photoRows] = await db.execute(
+          `SELECT user_id, url FROM photos WHERE user_id IN (${placeholders}) ORDER BY photo_id DESC`,
+          ids
+        );
+        const byUser = new Map();
+        for (const row of photoRows) {
+          if (!byUser.has(row.user_id)) byUser.set(row.user_id, []);
+          byUser.get(row.user_id).push(row.url);
+        }
+        for (const p of profiles) {
+          const list = byUser.get(p.user_id) || [];
+          if (p.profile_picture && !list.includes(p.profile_picture)) {
+            list.unshift(p.profile_picture);
+          } else if (p.profile_picture) {
+            list.sort((a, b) => (b === p.profile_picture) - (a === p.profile_picture));
+          }
+          p.photos = list;
+        }
+      } catch {
+        for (const p of profiles) {
+          p.photos = p.profile_picture ? [p.profile_picture] : [];
+        }
+      }
+    }
+
     res.json(profiles);
   } catch (error) {
     console.error('Discovery Error:', error.sqlMessage || error.message);

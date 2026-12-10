@@ -53,11 +53,12 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #a349a4;
+  flex-shrink: 0;
 }
 
-.info { flex: 1; }
-.info h4 { margin: 0 0 4px; color: #333; font-size: 1rem; }
-.info p  { margin: 0; font-size: 0.85rem; color: #aaa; }
+.info { flex: 1; min-width: 0; }
+.info h4 { margin: 0 0 4px; color: #333; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info p  { margin: 0; font-size: 0.85rem; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .arrow { color: #ccc; font-size: 1.4rem; }
 
@@ -79,4 +80,12 @@
   border-radius: 20px;
   cursor: pointer;
   font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .container { margin: 20px auto; padding: 0 14px; }
+  .container h2 { font-size: 1.45rem; }
+  .matchItem { padding: 12px 14px; gap: 12px; border-radius: 14px; }
+  .matchItem img { width: 50px; height: 50px; }
+  .emptyState { padding: 40px 16px; }
 }

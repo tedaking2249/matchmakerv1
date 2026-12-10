@@ -10,6 +10,7 @@
 
 .mainContent {
   flex: 1;
+  min-width: 0;
   margin-left: var(--sidebar-width);
   padding: 40px 36px;
 }
@@ -64,6 +65,7 @@
 /* Filters */
 .filterRow {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
 }
@@ -195,7 +197,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.4);
-  z-index: 1000;
+  z-index: 2000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -419,4 +421,11 @@
   font-size: 0.88rem;
   font-weight: 600;
   margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .summaryCard { padding: 16px; }
+  .summaryValue { font-size: 1.55rem; }
+  .summaryIcon { width: 42px; height: 42px; }
+  .viewBtn { width: 100%; justify-content: center; margin-left: 0; }
 }

@@ -34,13 +34,23 @@ const ProfilePage = () => {
     setSettings(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  if (loading) return <div className={styles.loading}>Loading your profile... 💜</div>;
+  if (loading) {
+    return (
+      <div className={styles.pageContainer}>
+        <Navbar />
+        <div className={styles.loading}>Loading your profile... 💜</div>
+      </div>
+    );
+  }
 
   const interests = profile?.interests
     ? profile.interests.split(',').map(i => i.trim()).filter(Boolean)
     : [];
 
-  // FIX: moved settings array outside JSX to avoid apostrophe inside single-quoted string
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+    profile?.full_name || 'Student'
+  )}&background=a349a4&color=fff&size=200`;
+
   const settingsList = [
     {
       key: 'emailNotifications',
@@ -75,11 +85,11 @@ const ProfilePage = () => {
           <div className={styles.profileCard}>
             <div className={styles.avatarWrapper}>
               <img
-                src={profile?.profile_picture || 'https://via.placeholder.com/150'}
+                src={profile?.profile_picture || fallbackAvatar}
                 alt="Profile"
                 className={styles.mainAvatar}
                 onClick={() => setShowPhotos(true)}
-                style={{ cursor: 'pointer' }}
+                onError={(e) => { e.target.src = fallbackAvatar; }}
               />
             </div>
             <h2 className={styles.cardName}>
@@ -89,7 +99,11 @@ const ProfilePage = () => {
               {profile?.major      && <p><span>🎓</span> {profile.major}</p>}
               {profile?.university && <p><span>📍</span> {profile.university}</p>}
             </div>
-            <button className={styles.editBtn} style={{ marginBottom: 10 }} onClick={() => setShowPhotos(true)}>
+            <button
+              type="button"
+              className={`${styles.editBtn} ${styles.photoBtn}`}
+              onClick={() => setShowPhotos(true)}
+            >
               My Photos (add or delete)
             </button>
             {showPhotos && (
@@ -98,7 +112,11 @@ const ProfilePage = () => {
                 onChange={(url) => setProfile(prev => ({ ...prev, profile_picture: url }))}
               />
             )}
-            <button className={styles.editBtn} onClick={() => navigate('/profile/edit')}>
+            <button
+              type="button"
+              className={styles.editBtn}
+              onClick={() => navigate('/profile/edit')}
+            >
               <span className={styles.editIcon}>📝</span> Edit Profile
             </button>
           </div>
@@ -137,31 +155,23 @@ const ProfilePage = () => {
           </section>
 
           <section className={styles.contentCard}>
-            <h3 className={styles.cardTitle}>
-              Interests
+            <div className={styles.cardTitleRow}>
+              <h3 className={styles.cardTitle}>Interests</h3>
               <button
-                style={{
-                  marginLeft: 12,
-                  fontSize: '0.8rem',
-                  background: 'none',
-                  border: '1px solid #a349a4',
-                  color: '#a349a4',
-                  borderRadius: 8,
-                  padding: '3px 10px',
-                  cursor: 'pointer',
-                }}
+                type="button"
+                className={styles.inlineEditBtn}
                 onClick={() => navigate('/interests')}
               >
                 Edit
               </button>
-            </h3>
+            </div>
             <div className={styles.tagList}>
               {interests.length > 0 ? (
                 interests.map(interest => (
                   <span key={interest} className={styles.interestTag}>{interest}</span>
                 ))
               ) : (
-                <p style={{ color: '#aaa' }}>No interests added yet.</p>
+                <p className={styles.emptyText}>No interests added yet.</p>
               )}
             </div>
           </section>
@@ -175,8 +185,17 @@ const ProfilePage = () => {
                   <p>{desc}</p>
                 </div>
                 <div
+                  role="switch"
+                  aria-checked={settings[key]}
+                  tabIndex={0}
                   className={`${styles.toggleSlot} ${settings[key] ? styles.toggleOn : ''}`}
                   onClick={() => handleToggle(key)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleToggle(key);
+                    }
+                  }}
                 >
                   <div className={styles.toggleBall} />
                 </div>

@@ -1,15 +1,19 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Navbar from '../../components/common/Navbar';
+import DiscoveryCard from '../../components/common/DiscoveryCard';
 import styles from './DiscoverPage.module.css';
 
+const avatarFallback = (name) =>
+  `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'Student')}&background=a349a4&color=fff&size=200`;
+
 const DiscoverPage = () => {
-  const [profiles,     setProfiles]     = useState([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading,      setLoading]      = useState(true);
-  const [actionClass,  setActionClass]  = useState('');
-  const [matchedUser,  setMatchedUser]  = useState(null);
+  const [profiles,       setProfiles]       = useState([]);
+  const [currentIndex,   setCurrentIndex]   = useState(0);
+  const [loading,        setLoading]        = useState(true);
+  const [swipeDirection, setSwipeDirection] = useState('');
+  const [matchedUser,    setMatchedUser]    = useState(null);
   const navigate = useNavigate();
 
   const user        = JSON.parse(localStorage.getItem('user') || '{}');
@@ -33,7 +37,7 @@ const DiscoverPage = () => {
     const target = profiles[currentIndex];
     if (!target) return;
 
-    setActionClass(type === 'Like' ? styles.swipeRight : styles.swipeLeft);
+    setSwipeDirection(type === 'Like' ? 'like' : 'skip');
 
     try {
       const res = await api.post('/matches/interaction', {
@@ -42,7 +46,7 @@ const DiscoverPage = () => {
       });
 
       setTimeout(() => {
-        setActionClass('');
+        setSwipeDirection('');
         if (type === 'Like' && res.data.isMutual) {
           setMatchedUser(target);
         } else {
@@ -51,7 +55,7 @@ const DiscoverPage = () => {
       }, 350);
     } catch (err) {
       console.error(err);
-      setActionClass('');
+      setSwipeDirection('');
     }
   };
 
@@ -64,14 +68,7 @@ const DiscoverPage = () => {
     );
   }
 
-  const profile         = profiles[currentIndex];
-  const theirInterests  = profile?.interests
-    ? profile.interests.split(',').map(i => i.trim()).filter(Boolean)
-    : [];
-  const mutualInterests = theirInterests.filter(i => myInterests.includes(i));
-  const matchPct        = theirInterests.length > 0
-    ? Math.round((mutualInterests.length / theirInterests.length) * 100)
-    : 0;
+  const profile = profiles[currentIndex];
 
   return (
     <div className={styles.pageWrapper}>
@@ -83,20 +80,21 @@ const DiscoverPage = () => {
           <div className={styles.matchContent}>
             <div className={styles.matchAvatars}>
               <img
-                src={user.profile_picture || 'https://via.placeholder.com/100'}
+                src={user.profile_picture || avatarFallback(user.full_name || 'You')}
                 alt="you"
                 className={styles.matchAvatar}
+                onError={(e) => { e.target.src = avatarFallback(user.full_name || 'You'); }}
               />
               <span>💜</span>
               <img
-                src={matchedUser.profile_picture || 'https://via.placeholder.com/100'}
+                src={matchedUser.profile_picture || avatarFallback(matchedUser.full_name)}
                 alt="match"
                 className={styles.matchAvatar}
+                onError={(e) => { e.target.src = avatarFallback(matchedUser.full_name); }}
               />
             </div>
             <h1>It's a Match! 💜</h1>
             <p>You both liked each other.</p>
-            {/* Goes directly to chat with this user */}
             <button
               className={styles.matchBtn}
               onClick={() => navigate(`/chat/${matchedUser.user_id}`)}
@@ -120,77 +118,16 @@ const DiscoverPage = () => {
         </div>
 
         {profile ? (
-          <div key={profile.user_id} className={`${styles.discoveryCard} ${actionClass}`}>
-
-            <div className={styles.imageSection}>
-              <img
-                src={profile.profile_picture || 'https://via.placeholder.com/650x400'}
-                alt="profile"
-              />
-              {profile.is_online && (
-                <div className={styles.statusBadge}>
-                  <span className={styles.dot} /> Online
-                </div>
-              )}
-              {matchPct > 0 && (
-                <div className={styles.matchBadge}>{matchPct}% Match</div>
-              )}
-              <div className={styles.imageOverlay}>
-                <h2>
-                  {profile.full_name || `Student #${String(profile.user_id).slice(-4)}`}
-                  {profile.age ? `, ${profile.age}` : ''}
-                </h2>
-                <p>
-                  {profile.batch_year && `${profile.batch_year} · `}
-                  {profile.major && `${profile.major} · `}
-                  📍 {profile.university || 'University'}
-                </p>
-              </div>
-            </div>
-
-            <div className={styles.infoSection}>
-              <div className={styles.about}>
-                <h3>About</h3>
-                <p>{profile.bio && profile.bio !== 'Tell us about yourself...' ? profile.bio : 'No bio yet.'}</p>
-              </div>
-
-              {theirInterests.length === 0 && (
-                <div className={styles.about}>
-                  <h3>Interests</h3>
-                  <p>No interests added yet.</p>
-                </div>
-              )}
-
-              {theirInterests.length > 0 && (
-                <>
-                  <h3>Interests</h3>
-                  <div className={styles.tagGrid}>
-                    {theirInterests.map(interest => (
-                      <span
-                        key={interest}
-                        className={myInterests.includes(interest) ? styles.mutualTag : styles.tag}
-                      >
-                        {interest}{myInterests.includes(interest) && ' 🔥'}
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {mutualInterests.length > 0 && (
-                <p className={styles.mutualNote}>
-                  💜 {mutualInterests.length} shared interest{mutualInterests.length > 1 ? 's' : ''}
-                </p>
-              )}
-
-              <div className={styles.actionRow}>
-                <button className={styles.skipBtn} onClick={() => handleAction('Skip')} title="Skip">✕</button>
-                <button className={styles.likeBtn} onClick={() => handleAction('Like')} title="Like">💜</button>
-                <button className={styles.superLikeBtn} onClick={() => handleAction('Like')} title="Super Like">⭐</button>
-              </div>
-              <p className={styles.footerText}>{currentIndex + 1} / {profiles.length} students</p>
-            </div>
-          </div>
+          <DiscoveryCard
+            key={profile.user_id}
+            profile={profile}
+            myInterests={myInterests}
+            swipeDirection={swipeDirection}
+            onSkip={() => handleAction('Skip')}
+            onLike={() => handleAction('Like')}
+            onSuperLike={() => handleAction('Like')}
+            progressText={`${currentIndex + 1} / ${profiles.length} students`}
+          />
         ) : (
           <div className={styles.emptyState}>
             <div style={{ fontSize: '3.5rem', marginBottom: 16 }}>🎉</div>

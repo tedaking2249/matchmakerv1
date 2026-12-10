@@ -24,7 +24,7 @@
 
 .matchesGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 25px;
 }
 
@@ -34,6 +34,8 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   box-shadow: var(--card-shadow);
   transition: transform 0.2s;
 }
@@ -137,4 +139,14 @@
   background-color: var(--primary-purple);
   color: white;
   padding: 12px 30px;
+}
+
+@media (max-width: 680px) {
+  .matchesContent { padding: 20px 14px; }
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 1.65rem; }
+  .matchesGrid { grid-template-columns: 1fr; gap: 16px; }
+  .matchCard { padding: 16px; border-radius: 16px; }
+  .matchActions { flex-wrap: wrap; }
+  .noMatches { padding: 60px 16px; }
 }

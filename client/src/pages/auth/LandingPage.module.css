@@ -1,5 +1,6 @@
 .container {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: #fcfcfc;
   display: flex;
   flex-direction: column;
@@ -91,4 +92,21 @@
   padding: 40px;
   text-align: center;
   color: #777;
+}
+
+@media (max-width: 600px) {
+  .navbar { padding: 16px 20px; }
+  .logo { font-size: 1.3rem; }
+  .heroSection { padding: 16px 14px; }
+  .heroCard { padding: 34px 20px; border-radius: 26px; }
+  .title { font-size: 1.85rem; line-height: 1.2; }
+  .subtitle { font-size: 0.98rem; margin-bottom: 28px; }
+  .primaryBtn { width: 100%; max-width: 280px; padding: 15px 28px; font-size: 1rem; }
+  .features { flex-wrap: wrap; gap: 10px 16px; margin-top: 28px; font-size: 0.85rem; }
+  .footer { padding: 24px 16px; font-size: 0.92rem; }
+}
+
+@media (max-width: 380px) {
+  .title { font-size: 1.6rem; }
+  .heroCard { padding: 28px 16px; }
 }

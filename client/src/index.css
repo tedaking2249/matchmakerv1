@@ -8,11 +8,15 @@
 
 html, body, #root {
   width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--white); /* Forces white background */
   color: var(--text-main);
   font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overflow-x: clip; /* Prevents horizontal scroll without breaking position: sticky */
 }
 
 button {
@@ -26,9 +30,11 @@ a {
   text-decoration: none;
   color: inherit;
 }
-/* Add this to index.css to ensure full width */
+
+/* Ensure body never scrolls horizontally */
 body {
   margin: 0;
   width: 100%;
-  overflow-x: hidden; /* Prevents horizontal scroll */
+  overflow-x: hidden;
+  overflow-x: clip;
 }

@@ -8,6 +8,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
+  max-width: 100%;
   padding: 0 40px;
   height: 64px;
   background: white;
@@ -18,7 +20,7 @@
 }
 
 /* ── Logo ── */
-.navLeft {}
+.navLeft { min-width: 0; }
 
 .logo {
   font-size: 1.25rem;
@@ -85,6 +87,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .profileWrapper {
@@ -244,14 +247,15 @@
 
 @media (max-width: 860px) {
   .navbar {
-    padding: 0 20px;
-    flex-wrap: wrap;
+    padding: 0 14px;
+    flex-wrap: nowrap;
     height: auto;
     min-height: 60px;
   }
 
   /* Hide desktop profile info text; keep avatar */
   .profileInfo { display: none; }
+  .profileWrapper { padding: 4px; }
 
   /* Show hamburger */
   .hamburger { display: flex; }
@@ -263,10 +267,13 @@
     top: 60px;
     left: 0;
     right: 0;
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
     background: white;
     flex-direction: column;
     align-items: stretch;
-    padding: 12px 0 20px;
+    padding: 12px 0 calc(20px + env(safe-area-inset-bottom));
     box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     z-index: 999;
     gap: 2px;
@@ -282,9 +289,18 @@
   .navCenter.navOpen { display: flex; }
 
   .navLink {
-    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 20px;
     border-radius: 0;
     font-size: 0.95rem;
+  }
+
+  .notifBadge {
+    position: static;
+    border: none;
+    margin-left: 8px;
   }
 
   /* Show the mobile profile section inside the drawer */
@@ -294,6 +310,11 @@
     border-top: 1px solid #eee;
     margin-top: 8px;
     padding-top: 8px;
+  }
+
+  .mobileLogoutBtn {
+    padding: 13px 20px;
+    font-size: 0.95rem;
   }
 
   /* Overlay behind the drawer */

@@ -6,6 +6,7 @@
 
 .authContainer {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -340,9 +341,15 @@
    ============================================================ */
 
 @media (max-width: 600px) {
+  .authContainer {
+    padding: 14px;
+    align-items: flex-start;
+  }
+
   .authCard {
     padding: 28px 20px;
     border-radius: 20px;
+    margin: auto 0;
   }
 
   .headerArea h2 { font-size: 1.65rem; }
@@ -357,4 +364,6 @@
 @media (max-width: 380px) {
   .authCard { padding: 22px 14px; }
   .primaryBtn { font-size: 0.98rem; padding: 13px; }
+  .btnRow { flex-direction: column-reverse; }
+  .backBtn, .btnRow .primaryBtn { width: 100%; flex: none; }
 }
