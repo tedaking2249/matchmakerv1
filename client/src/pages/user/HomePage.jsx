@@ -202,10 +202,15 @@ const HomePage = () => {
             </div>
 
             <div className={styles.infoSection}>
-              {currentProfile.bio && (
+              <div className={styles.about}>
+                <h3>About</h3>
+                <p>{currentProfile.bio && currentProfile.bio !== 'Tell us about yourself...' ? currentProfile.bio : 'No bio yet.'}</p>
+              </div>
+
+              {theirInterests.length === 0 && (
                 <div className={styles.about}>
-                  <h3>About</h3>
-                  <p>{currentProfile.bio}</p>
+                  <h3>Interests</h3>
+                  <p>No interests added yet.</p>
                 </div>
               )}
 

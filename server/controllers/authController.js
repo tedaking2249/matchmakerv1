@@ -44,8 +44,8 @@ exports.register = async (req, res) => {
     );
 
     await connection.execute(
-      'INSERT INTO profiles (user_id, age, major, bio, profile_picture, university, batch_year) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [userResult.insertId, parseInt(age) || 18, 'New Student', 'Tell us about yourself...', picturePath, university || '', batch_year || '1st Year']
+      'INSERT INTO profiles (user_id, age, major, bio, profile_picture, university, batch_year, interests) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [userResult.insertId, parseInt(age) || 18, 'New Student', String(req.body.bio || '').trim().slice(0, 150), picturePath, university || '', batch_year || '1st Year', String(req.body.interests || '').slice(0, 300)]
     );
 
     await connection.commit();

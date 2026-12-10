@@ -194,6 +194,10 @@ router.get('/all', protect, async (req, res) => {
         COALESCE(p.profile_picture, '') AS profile_picture,
         COALESCE(p.major, '')           AS major,
         COALESCE(p.age, 0)              AS age,
+        COALESCE(p.bio, '')             AS bio,
+        COALESCE(p.interests, '')       AS interests,
+        COALESCE(p.university, '')      AS university,
+        COALESCE(p.batch_year, '')      AS batch_year,
         (SELECT msg.message_text FROM messages msg
          WHERE msg.match_id = m.match_id
          ORDER BY msg.sent_at DESC LIMIT 1) AS last_message,

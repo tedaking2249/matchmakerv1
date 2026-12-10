@@ -26,7 +26,7 @@ const validatePassword = (pwd) => {
 
 const RegisterPage = () => {
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState({ bio: '', interests: '',
     full_name: '', email: '', password: '', gender: '',
     university: '', age: '', batch_year: '',
   });
@@ -207,6 +207,17 @@ const RegisterPage = () => {
                 <option value="">Select university</option>
                 {UNIVERSITIES.map(u => <option key={u} value={u}>{u}</option>)}
               </select>
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label>About you</label>
+              <input type="text" maxLength={150} placeholder="A short line about yourself"
+                value={formData.bio} onChange={set('bio')} />
+            </div>
+            <div className={styles.inputGroup}>
+              <label>Interests (separate with commas)</label>
+              <input type="text" maxLength={300} placeholder="Music, Football, Reading"
+                value={formData.interests} onChange={set('interests')} />
             </div>
 
             {/* Profile photo upload */}

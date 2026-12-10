@@ -75,6 +75,19 @@ const MatchesPage = () => {
 
                 <div className={styles.matchDetails}>
                   <h3>{match.full_name}</h3>
+                  <p style={{ margin: '4px 0', fontSize: '0.85rem', color: '#777' }}>
+                    {[match.age > 0 && match.age + ' years', match.batch_year, match.university].filter(Boolean).join(' - ')}
+                  </p>
+                  {match.bio && match.bio !== 'Tell us about yourself...' && (
+                    <p style={{ margin: '6px 0', color: '#444', overflowWrap: 'anywhere' }}>{match.bio}</p>
+                  )}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '8px 0' }}>
+                    {(match.interests || '').split(',').map(i => i.trim()).filter(Boolean).map((interest, n) => (
+                      <span key={n} style={{ padding: '4px 12px', borderRadius: 14, background: '#f6ecf9', color: '#7a2f7b', fontSize: '0.8rem' }}>
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
                   {match.major && <p className={styles.majorText}>🎓 {match.major}</p>}
                   {match.last_message && (
                     <p className={styles.lastMsg}>{match.last_message}</p>

@@ -149,10 +149,15 @@ const DiscoverPage = () => {
             </div>
 
             <div className={styles.infoSection}>
-              {profile.bio && (
+              <div className={styles.about}>
+                <h3>About</h3>
+                <p>{profile.bio && profile.bio !== 'Tell us about yourself...' ? profile.bio : 'No bio yet.'}</p>
+              </div>
+
+              {theirInterests.length === 0 && (
                 <div className={styles.about}>
-                  <h3>About</h3>
-                  <p>{profile.bio}</p>
+                  <h3>Interests</h3>
+                  <p>No interests added yet.</p>
                 </div>
               )}
 
