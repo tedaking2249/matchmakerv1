@@ -1,7 +1,13 @@
-import axios from 'axios';
+﻿import axios from 'axios';
+
+const rawBaseUrl = (
+  import.meta.env.VITE_API_URL || 'https://matchmakerv1-backend.vercel.app'
+).replace(/\/+$/, '');
+
+const baseURL = rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`;
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
