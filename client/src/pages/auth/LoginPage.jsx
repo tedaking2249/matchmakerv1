@@ -117,6 +117,12 @@ const LoginPage = () => {
           </div>
         </div>
 
+        <div style={{ textAlign: 'right', marginTop: '-6px', marginBottom: '14px' }}>
+          <Link to="/forgot-password" className={styles.switchLink} style={{ fontSize: '0.85rem' }}>
+            Forgot password?
+          </Link>
+        </div>
+
         <button type="submit" className={styles.primaryBtn} disabled={loading}>
           {loading ? 'Logging in…' : 'Login'}
         </button>

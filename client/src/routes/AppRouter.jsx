@@ -7,6 +7,8 @@ import AdminRoute     from './AdminRoute';
 import LandingPage      from '../pages/auth/LandingPage';
 import LoginPage        from '../pages/auth/LoginPage';
 import RegisterPage     from '../pages/auth/RegisterPage';
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import ResetPasswordPage  from '../pages/auth/ResetPasswordPage';
 import HomePage         from '../pages/user/HomePage';
 import DiscoverPage     from '../pages/user/DiscoverPage';
 import MatchesPage      from '../pages/user/MatchesPage';
@@ -45,6 +47,8 @@ const AppRouter = () => (
       <Route path="/"         element={<RootRedirect />} />
       <Route path="/login"    element={<LoginGuard />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password"  element={<ResetPasswordPage />} />
 
       {/* User-only — Admin is bounced to /admin */}
       <Route path="/home"           element={<ProtectedRoute><HomePage /></ProtectedRoute>} />

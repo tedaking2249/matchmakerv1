@@ -25,6 +25,8 @@ const ChatPage = () => {
   const [isMatched,  setIsMatched]  = useState(null);
   const [sending,    setSending]    = useState(false);
   const [chatError,  setChatError]  = useState('');
+  const [otherTyping, setOtherTyping] = useState(false);
+  const lastTypingPing = useRef(0);
 
   // FIX: Report modal state
   const [showReport,    setShowReport]    = useState(false);
@@ -68,20 +70,30 @@ const ChatPage = () => {
     id: m.message_id,
     text: m.message_text,
     senderId: String(m.sender_id),
+    isRead: Number(m.is_read) === 1,
     createdAt: { seconds: new Date(m.sent_at).getTime() / 1000 },
   });
 
-  // Check for new messages every 3 seconds
+  // A short fingerprint so we only re-render when something actually changed
+  // (new message OR a message became "read")
+  const signature = (list) =>
+    `${list.length}:${list.at(-1)?.id}:${list.filter(m => m.isRead).length}`;
+
+  // Check for new messages, read receipts and typing every 3 seconds
   useEffect(() => {
     if (!isMatched || !receiver?.match_id) return;
     let active = true;
     let timer;
     const load = async () => {
       try {
-        const res = await api.get('/messages/' + receiver.match_id);
+        const [res, typingRes] = await Promise.all([
+          api.get('/messages/' + receiver.match_id),
+          api.get(`/messages/${receiver.match_id}/typing`).catch(() => ({ data: { typing: false } })),
+        ]);
         if (!active) return;
         const next = res.data.map(toMessage);
-        setMessages(prev => (prev.length === next.length && prev.at(-1)?.id === next.at(-1)?.id ? prev : next));
+        setMessages(prev => (signature(prev) === signature(next) ? prev : next));
+        setOtherTyping(Boolean(typingRes.data?.typing));
         setChatError('');
       } catch {
         if (active) setChatError('Chat connection issue. Retrying...');
@@ -115,7 +127,28 @@ const ChatPage = () => {
   // Auto scroll to bottom
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, otherTyping]);
+
+  // Tell the server "I'm typing" — at most once every 2 seconds
+  const handleTyping = (value) => {
+    setNewMessage(value);
+    if (!receiver?.match_id || !value.trim()) return;
+    const now = Date.now();
+    if (now - lastTypingPing.current < 2000) return;
+    lastTypingPing.current = now;
+    api.post(`/messages/${receiver.match_id}/typing`, { typing: true }).catch(() => {});
+  };
+
+  const stopTyping = () => {
+    if (!receiver?.match_id || !lastTypingPing.current) return;
+    lastTypingPing.current = 0;
+    api.post(`/messages/${receiver.match_id}/typing`, { typing: false }).catch(() => {});
+  };
+
+  // Index of my last message that the other person has read — "Seen" shows under it
+  const lastSeenIndex = messages.reduce(
+    (found, m, i) => (m.senderId === senderId && m.isRead ? i : found), -1
+  );
 
   const sendMessage = async (e) => {
     e.preventDefault();
@@ -125,6 +158,7 @@ const ChatPage = () => {
       const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText: newMessage });
       setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, toMessage(res.data)]));
       setNewMessage('');
+      stopTyping();
     } catch (error) {
       console.error('Send error:', error);
       setChatError('Failed to send message. Please try again.');
@@ -208,7 +242,9 @@ const ChatPage = () => {
           {showPhotos && <PhotoViewer userId={receiverId} onClose={() => setShowPhotos(false)} />}
           <div className={styles.headerInfo}>
             <h4>{receiver?.full_name || 'Your Match'}</h4>
-            <span className={styles.matchedLabel}>💜 Matched</span>
+            {otherTyping
+              ? <span className={styles.typingLabel}>typing…</span>
+              : <span className={styles.matchedLabel}>💜 Matched</span>}
           </div>
           <button type="button" className={styles.blockBtn} onClick={handleBlock}>Block</button>
           {/* FIX: Report button in chat header */}
@@ -245,17 +281,35 @@ const ChatPage = () => {
               ))}
             </div>
           )}
-          {messages.map((msg) => {
+          {messages.map((msg, i) => {
             const isMine = msg.senderId === senderId;
             return (
               <div key={msg.id} className={isMine ? styles.sent : styles.received}>
                 <div className={styles.bubble}>
                   <span className={styles.msgText}>{msg.text}</span>
-                  <span className={styles.time}>{formatTime(msg.createdAt)}</span>
+                  <span className={styles.time}>
+                    {formatTime(msg.createdAt)}
+                    {isMine && (
+                      <span
+                        className={msg.isRead ? styles.tickRead : styles.tick}
+                        title={msg.isRead ? 'Seen' : 'Delivered'}
+                      >
+                        {msg.isRead ? ' ✓✓' : ' ✓'}
+                      </span>
+                    )}
+                  </span>
                 </div>
+                {isMine && i === lastSeenIndex && <div className={styles.seenLabel}>Seen</div>}
               </div>
             );
           })}
+          {otherTyping && (
+            <div className={styles.received}>
+              <div className={`${styles.bubble} ${styles.typingBubble}`} aria-label="typing">
+                <span /><span /><span />
+              </div>
+            </div>
+          )}
           <div ref={scrollRef} />
         </div>
 
@@ -263,7 +317,8 @@ const ChatPage = () => {
         <form onSubmit={sendMessage} className={styles.inputArea}>
           <input
             value={newMessage}
-            onChange={e => setNewMessage(e.target.value)}
+            onChange={e => handleTyping(e.target.value)}
+            onBlur={stopTyping}
             placeholder={`Message ${receiver?.full_name || 'your match'}...`}
             disabled={sending}
             autoFocus

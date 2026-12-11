@@ -48,4 +48,13 @@ router.post('/register', upload.single('profile_picture'), register);
  */
 router.post('/login', login);
 
+/**
+ * @route   POST /api/auth/forgot-password  { email }
+ * @route   POST /api/auth/reset-password   { token, password }
+ * @access  Public
+ */
+const { forgotPassword, resetPassword } = require('../controllers/passwordController');
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password',  resetPassword);
+
 module.exports = router;
