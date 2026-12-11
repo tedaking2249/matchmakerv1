@@ -22,7 +22,7 @@ export default function BottomNav({ unreadChats, unreadCount }) {
     ['/matches', '\u2764\uFE0F', 'Matches'],
     ['/chat-list', '\u{1F4AC}', 'Chat', unreadChats],
     ['/notifications', '\u{1F514}', 'Alerts', unreadCount],
-    ['/profile', '\u{1F464}', 'Profile'],
+    ['/rooms', '\u{1F465}', 'Rooms'],
   ];
 
   return createPortal(

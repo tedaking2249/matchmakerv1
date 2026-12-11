@@ -89,6 +89,7 @@ const Navbar = () => {
     { to: '/discover',      label: '💜 Discover' },
     { to: '/matches',       label: '❤️ Matches' },
     { to: '/chat-list',     label: '💬 Chat', badge: unreadChats },
+    { to: '/rooms', label: '\u{1F465} Rooms' },
     { to: '/notifications', label: '🔔 Notifications', badge: unreadCount },
   ];
 
