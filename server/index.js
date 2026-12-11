@@ -13,26 +13,38 @@ const adminRoutes        = require('./routes/adminRoutes');
 
 const app = express();
 
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  'https://matchmakerv1-khkc.vercel.app',
-  'http://localhost:5173',
-].filter(Boolean);
+// Extra origins can be added without code changes via CLIENT_URL
+// (comma-separated, e.g. "https://a.vercel.app,https://b.com").
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map(o => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
-app.use(cors({
+const allowedOrigins = [
+  ...envOrigins,
+  'https://matchmakerv1.vercel.app',        // main production domain
+  'https://matchmakerv1-khkc.vercel.app',   // previous deployment URL
+  'http://localhost:5173',                  // local Vite dev server
+];
+
+// Vercel preview deployments, e.g. matchmakerv1-git-main-xyz.vercel.app
+const previewOriginPattern = /^https:\/\/matchmakerv1(-[a-z0-9-]+)?\.vercel\.app$/;
+
+const corsOptions = {
   origin: (origin, callback) => {
-    if (
-      !origin ||
-      allowedOrigins.includes(origin) ||
-      /^https:\/\/matchmakerv1-khkc.*\.vercel\.app$/.test(origin)
-    ) {
+    if (!origin || allowedOrigins.includes(origin) || previewOriginPattern.test(origin)) {
       return callback(null, true);
     }
-    return callback(new Error(`CORS blocked for origin: ${origin}`));
+    console.warn(`CORS blocked for origin: ${origin}`);
+    return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
-}));
+};
+
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions)); // answer preflight requests for every route
 
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
