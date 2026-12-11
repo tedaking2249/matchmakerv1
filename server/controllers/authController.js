@@ -3,6 +3,7 @@ const User   = require('../models/userModel');
 const db     = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
+const { checkVerification, clearVerification } = require('./otpController');
 
 // ── REGISTER ─────────────────────────────────────────────────────────────────
 exports.register = async (req, res) => {
@@ -23,6 +24,12 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
     }
 
+    // Email must have been confirmed with the OTP code first
+    if (!(await checkVerification(email, req.body.verification_token))) {
+      connection.release();
+      return res.status(400).json({ message: 'Please verify your email with the code we sent before creating your account.' });
+    }
+
     const existingUser = await User.findByEmail(email);
     if (existingUser) {
       connection.release();
@@ -39,8 +46,8 @@ exports.register = async (req, res) => {
 
     // NEW ACCOUNTS start as "Pending" — admin must approve before they can log in
     const [userResult] = await connection.execute(
-      'INSERT INTO users (full_name, email, password_hash, gender, status, is_verified) VALUES (?, ?, ?, ?, "Active", 0)',
-      [full_name, email, password_hash, gender]
+      'INSERT INTO users (full_name, email, password_hash, gender, status, is_verified) VALUES (?, ?, ?, ?, "Active", 1)',
+      [full_name, email.trim().toLowerCase(), password_hash, gender]
     );
 
     await connection.execute(
@@ -49,6 +56,7 @@ exports.register = async (req, res) => {
     );
 
     await connection.commit();
+    await clearVerification(email).catch(() => {});
     res.status(201).json({ message: 'Your account is ready. You can log in now.' });
   } catch (error) {
     await connection.rollback();

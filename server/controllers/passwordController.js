@@ -1,7 +1,8 @@
 const crypto     = require('crypto');
 const bcrypt     = require('bcryptjs');
-const nodemailer = require('nodemailer');
 const db         = require('../config/db');
+const { sendMail } = require('../config/mailer');
+const { passwordResetEmail } = require('../utils/emailTemplates');
 
 const RESET_MINUTES = 30;
 
@@ -23,32 +24,10 @@ const clientUrl = () =>
   ((process.env.CLIENT_URL || '').split(',')[0].trim() || 'https://matchmakerv1.vercel.app')
     .replace(/\/+$/, '');
 
-const sendResetEmail = async (to, name, link) => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    throw new Error('SMTP_USER / SMTP_PASS are not set');
-  }
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT) || 465,
-    secure: (Number(process.env.SMTP_PORT) || 465) === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM || `UniMatch <${process.env.SMTP_USER}>`,
-    to,
-    subject: 'Reset your UniMatch password',
-    text: `Hi ${name},\n\nUse this link to set a new password. It expires in ${RESET_MINUTES} minutes:\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
-    html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
-      <h2 style="color:#7209b7">Reset your password</h2>
-      <p>Hi ${name.replace(/[<>&]/g, '')},</p>
-      <p>Click the button below to set a new password. The link expires in ${RESET_MINUTES} minutes.</p>
-      <p><a href="${link}" style="display:inline-block;background:#a349a4;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold">Set new password</a></p>
-      <p style="color:#888;font-size:13px">If you didn't ask for this, you can ignore this email.</p>
-    </div>`,
-  });
-};
+const sendResetEmail = (to, name, link) =>
+  sendMail({ to, ...passwordResetEmail(name, link, RESET_MINUTES) });
 
-// ── POST /api/auth/forgot-password  { email } ───────────────────────────────
+// -- POST /api/auth/forgot-password  { email } -------------------------------
 exports.forgotPassword = async (req, res) => {
   // Same reply whether or not the email exists, so nobody can probe accounts
   const reply = { message: 'If an account exists for that email, a reset link has been sent.' };
@@ -83,7 +62,7 @@ exports.forgotPassword = async (req, res) => {
   }
 };
 
-// ── POST /api/auth/reset-password  { token, password } ──────────────────────
+// -- POST /api/auth/reset-password  { token, password } ----------------------
 exports.resetPassword = async (req, res) => {
   try {
     const { token, password } = req.body;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../../api/axios';
 import styles from './AuthPages.module.css';
@@ -38,6 +38,18 @@ const RegisterPage = () => {
   const [dragOver,    setDragOver]    = useState(false);
   // FIX: show success/pending message after registration
   const [successMsg,  setSuccessMsg]  = useState('');
+  // Email verification (OTP)
+  const [otp,         setOtp]         = useState('');
+  const [verifyToken, setVerifyToken] = useState('');
+  const [otpInfo,     setOtpInfo]     = useState('');
+  const [cooldown,    setCooldown]    = useState(0);
+
+  // Count down the "Resend code" timer
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   const navigate = useNavigate();
   const { checks, score } = validatePassword(formData.password);
@@ -47,7 +59,52 @@ const RegisterPage = () => {
 
   const set = (field) => (e) => {
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
+    if (field === 'email') setVerifyToken(''); // a new email must be verified again
     setError('');
+  };
+
+  // Step 1 → send the 6-digit code to the email
+  const sendCode = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const { data } = await api.post('/auth/send-otp', { email: formData.email });
+      setOtpInfo(data.message);
+      setOtp('');
+      setCooldown(60);
+      setStep(2);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not send the code. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Step 2 → check the code
+  const verifyCode = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const { data } = await api.post('/auth/verify-otp', { email: formData.email, code: otp });
+      setVerifyToken(data.verification_token);
+      setStep(3);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not verify the code. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStepSubmit = (e) => {
+    e.preventDefault();
+    if (step === 1) {
+      if (verifyToken) setStep(3);   // already verified this email
+      else sendCode();
+    } else if (step === 2) {
+      verifyCode();
+    } else {
+      handleSubmit(e);
+    }
   };
 
   const handleFile = (file) => {
@@ -64,6 +121,7 @@ const RegisterPage = () => {
     try {
       const fd = new FormData();
       Object.entries(formData).forEach(([k, v]) => fd.append(k, v));
+      fd.append('verification_token', verifyToken);
       if (profileFile) fd.append('profile_picture', profileFile);
 
       const res = await api.post('/auth/register', fd, {
@@ -73,7 +131,10 @@ const RegisterPage = () => {
       // FIX: Show pending approval message, do NOT auto-login
       setSuccessMsg(res.data.message || 'Your account is ready. You can log in now.');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
+      setError(msg);
+      // Verification expired → go back and get a new code
+      if (msg.toLowerCase().includes('verify your email')) { setVerifyToken(''); setStep(1); }
     } finally {
       setLoading(false);
     }
@@ -102,17 +163,18 @@ const RegisterPage = () => {
     <div className={styles.authContainer}>
       <form
         className={styles.authCard}
-        onSubmit={step < 2 ? (e) => { e.preventDefault(); setStep(2); } : handleSubmit}
+        onSubmit={handleStepSubmit}
         encType="multipart/form-data"
       >
         <div className={styles.headerArea}>
-          <h2>{step === 1 ? 'Create Account 💜' : 'Your Details ✨'}</h2>
+          <h2>{['', 'Create Account 💜', 'Verify Your Email 📧', 'Your Details ✨'][step]}</h2>
           <p className={styles.subtitle}>
-            {step === 1 ? 'Step 1 of 2 — Account info' : 'Step 2 of 2 — Profile details'}
+            {['', 'Step 1 of 3 — Account info', 'Step 2 of 3 — Email verification', 'Step 3 of 3 — Profile details'][step]}
           </p>
           <div className={styles.progressBar}>
             <div className={`${styles.progressSegment} ${step >= 1 ? styles.active : ''}`} />
             <div className={`${styles.progressSegment} ${step >= 2 ? styles.active : ''}`} />
+            <div className={`${styles.progressSegment} ${step >= 3 ? styles.active : ''}`} />
           </div>
         </div>
 
@@ -127,8 +189,8 @@ const RegisterPage = () => {
                 value={formData.full_name} onChange={set('full_name')} />
             </div>
             <div className={styles.inputGroup}>
-              <label>University Email</label>
-              <input type="email" placeholder="student@university.edu" required
+              <label>Email</label>
+              <input type="email" placeholder="you@example.com" required autoComplete="email"
                 value={formData.email} onChange={set('email')} />
             </div>
             <div className={styles.inputGroup}>
@@ -175,14 +237,52 @@ const RegisterPage = () => {
               )}
             </div>
             <button type="submit" className={styles.primaryBtn}
-              disabled={!formData.full_name || !formData.email || !formData.gender || score < 5}>
-              Continue →
+              disabled={loading || !formData.full_name || !formData.email || !formData.gender || score < 5}>
+              {loading ? 'Sending code…' : verifyToken ? 'Continue →' : 'Send Verification Code →'}
             </button>
           </>
         )}
 
-        {/* ── Step 2 ── */}
+        {/* ── Step 2: enter the emailed code ── */}
         {step === 2 && (
+          <>
+            <p style={{ color: '#555', lineHeight: 1.6, textAlign: 'center', marginBottom: '18px' }}>
+              {otpInfo || `We sent a 6-digit code to ${formData.email}.`}<br />
+              <span style={{ color: '#888', fontSize: '0.85rem' }}>
+                It expires in 10 minutes. Check your spam folder if you don't see it.
+              </span>
+            </p>
+            <div className={styles.inputGroup}>
+              <label>Verification code</label>
+              <input
+                type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                placeholder="••••••" required autoFocus
+                style={{ letterSpacing: '10px', textAlign: 'center', fontSize: '1.4rem', fontWeight: 700 }}
+                value={otp}
+                onChange={e => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
+              />
+            </div>
+            <button type="submit" className={styles.primaryBtn} disabled={loading || otp.length !== 6}>
+              {loading ? 'Verifying…' : 'Verify Email ✓'}
+            </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '14px', fontSize: '0.88rem' }}>
+              <button type="button" className={styles.switchLink}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginLeft: 0 }}
+                onClick={() => { setStep(1); setError(''); }}>
+                ← Change email
+              </button>
+              <button type="button" className={styles.switchLink}
+                style={{ background: 'none', border: 'none', padding: 0, cursor: cooldown ? 'default' : 'pointer', opacity: cooldown ? 0.5 : 1 }}
+                disabled={cooldown > 0 || loading}
+                onClick={sendCode}>
+                {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* ── Step 3 ── */}
+        {step === 3 && (
           <>
             <div className={styles.twoCol}>
               <div className={styles.inputGroup}>

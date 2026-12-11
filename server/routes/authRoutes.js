@@ -57,4 +57,13 @@ const { forgotPassword, resetPassword } = require('../controllers/passwordContro
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password',  resetPassword);
 
+/**
+ * @route   POST /api/auth/send-otp    { email }        → emails a 6-digit code
+ * @route   POST /api/auth/verify-otp  { email, code }  → { verification_token }
+ * @access  Public
+ */
+const { sendOtp, verifyOtp } = require('../controllers/otpController');
+router.post('/send-otp',   sendOtp);
+router.post('/verify-otp', verifyOtp);
+
 module.exports = router;
