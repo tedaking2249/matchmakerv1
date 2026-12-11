@@ -71,7 +71,7 @@ const RegisterPage = () => {
       });
 
       // FIX: Show pending approval message, do NOT auto-login
-      setSuccessMsg(res.data.message || 'Registration successful! Your account is pending admin approval.');
+      setSuccessMsg(res.data.message || 'Your account is ready. You can log in now.');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
     } finally {
@@ -85,11 +85,8 @@ const RegisterPage = () => {
       <div className={styles.authContainer}>
         <div className={styles.authCard} style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '3.5rem', marginBottom: '16px' }}>🎉</div>
-          <h2 style={{ color: '#6a5acd', marginBottom: '10px' }}>Registration Submitted!</h2>
+          <h2 style={{ color: '#6a5acd', marginBottom: '10px' }}>Account Created!</h2>
           <p style={{ color: '#555', lineHeight: 1.6, marginBottom: '28px' }}>{successMsg}</p>
-          <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '24px' }}>
-            You will receive a notification once an admin approves your account. This usually takes less than 24 hours.
-          </p>
           <button
             className={styles.primaryBtn}
             onClick={() => navigate('/login')}

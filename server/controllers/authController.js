@@ -39,7 +39,7 @@ exports.register = async (req, res) => {
 
     // NEW ACCOUNTS start as "Pending" — admin must approve before they can log in
     const [userResult] = await connection.execute(
-      'INSERT INTO users (full_name, email, password_hash, gender, status, is_verified) VALUES (?, ?, ?, ?, "Pending", 0)',
+      'INSERT INTO users (full_name, email, password_hash, gender, status, is_verified) VALUES (?, ?, ?, ?, "Active", 0)',
       [full_name, email, password_hash, gender]
     );
 
@@ -49,7 +49,7 @@ exports.register = async (req, res) => {
     );
 
     await connection.commit();
-    res.status(201).json({ message: 'Registration submitted! Your account is pending admin approval. You will be notified once approved.' });
+    res.status(201).json({ message: 'Your account is ready. You can log in now.' });
   } catch (error) {
     await connection.rollback();
     console.error('Register Error:', error);
