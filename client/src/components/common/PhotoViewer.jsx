@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import api from '../../api/axios';
 
@@ -144,7 +144,7 @@ const PhotoViewer = ({ userId, onClose, onChange }) => {
         {photos[index] && (
           <img
             src={photos[index].url}
-            alt={`Photo ${index + 1}`}
+            alt={`Photo ${index + 1}`} className="pv-photo"
             style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 16 }}
           />
         )}
@@ -232,3 +232,4 @@ const PhotoViewer = ({ userId, onClose, onChange }) => {
 };
 
 export default PhotoViewer;
+

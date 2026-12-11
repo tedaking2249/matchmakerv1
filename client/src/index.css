@@ -38,3 +38,6 @@ body {
   overflow-x: hidden;
   overflow-x: clip;
 }
+
+/* Computer screens: photo fills the viewer */
+@media (min-width: 768px) { img.pv-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0 !important; } }
