@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation }      from 'react-router-dom';
 import api                                      from '../../api/axios';
 import styles                                   from './Navbar.module.css';
 import PhotoViewer from './PhotoViewer';
+import BottomNav from './BottomNav';
 
 const Navbar = () => {
   const navigate   = useNavigate();
@@ -169,6 +170,7 @@ const Navbar = () => {
       {mobileOpen && (
         <div className={styles.overlay} onClick={() => setMobileOpen(false)} />
       )}
+      <BottomNav unreadChats={unreadChats} unreadCount={unreadCount} />
       {showPhotos && <PhotoViewer onClose={() => setShowPhotos(false)} onChange={photoChanged} />}
     </nav>
   );

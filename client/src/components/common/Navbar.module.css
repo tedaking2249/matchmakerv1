@@ -333,3 +333,6 @@
 @media (max-width: 380px) {
   .logo { font-size: 1.1rem; }
 }
+
+/* Room for the bottom navbar */
+@media (max-width: 767px) { .navCenter > .navLink { display: none; } }

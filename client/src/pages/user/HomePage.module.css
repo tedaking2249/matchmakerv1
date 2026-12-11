@@ -447,3 +447,6 @@
   .footerText { position: sticky; bottom: 0; height: 28px; line-height: 28px; margin: 0; background: white; }
   .emptyState { min-height: 760px; }
 }
+
+/* Room for the bottom navbar */
+@media (max-width: 767px) { :global(body.has-bottom-nav) .pageWrapper { bottom: var(--bn); } }

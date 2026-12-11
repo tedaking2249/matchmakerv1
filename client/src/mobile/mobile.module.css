@@ -31,3 +31,6 @@
 .box .secondary { margin-top: 12px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f4eef6; font-size: .9rem; }
 .row input { flex-shrink: 0; width: 26px; height: 26px; accent-color: #a349a4; }
+
+/* Room for the bottom navbar */
+:global(body.has-bottom-nav) .card { height: calc(100vh - 150px - var(--bn)); height: calc(100dvh - 150px - var(--bn)); }

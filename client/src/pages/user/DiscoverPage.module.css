@@ -400,3 +400,6 @@
   .matchAvatar { width: 76px; height: 76px; }
   .matchContent h1 { font-size: 2.1rem; }
 }
+
+/* Room for the bottom navbar */
+@media (max-width: 767px) { :global(body.has-bottom-nav) .pageWrapper { bottom: var(--bn); } }
