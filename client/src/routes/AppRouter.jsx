@@ -23,6 +23,8 @@ import ReportManagement from '../pages/admin/ReportManagement';
 // "/" — send logged-in users to their correct home, guests see landing
 import RoomsPage from '../pages/user/RoomsPage';
 
+import NewsPage from '../pages/user/NewsPage';
+
 const RootRedirect = () => {
   const { user } = useAuth();
   if (!user) return <LandingPage />;
@@ -63,6 +65,9 @@ const AppRouter = () => (
 
       <Route path="/rooms"       element={<ProtectedRoute><RoomsPage /></ProtectedRoute>} />
       <Route path="/admin/rooms" element={<AdminRoute><RoomsPage /></AdminRoute>} />
+
+      <Route path="/news"       element={<ProtectedRoute><NewsPage /></ProtectedRoute>} />
+      <Route path="/admin/news" element={<AdminRoute><NewsPage /></AdminRoute>} />
 
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -90,6 +90,7 @@ const Navbar = () => {
     { to: '/matches',       label: '❤️ Matches' },
     { to: '/chat-list',     label: '💬 Chat', badge: unreadChats },
     { to: '/rooms', label: '\u{1F465} Rooms' },
+    { to: '/news', label: '\u{1F4E2} News' },
     { to: '/notifications', label: '🔔 Notifications', badge: unreadCount },
   ];
 
@@ -115,6 +116,7 @@ const Navbar = () => {
 
         {/* Mobile-only: show profile actions inside the drawer */}
         <div className={styles.mobileProfileActions}>
+          <Link to="/news" className={styles.navLink}>{'\u{1F4E2}'} News &amp; Admin chat</Link>
           <Link to="/profile"  className={styles.navLink}>👤 My Profile</Link>
           <Link to="/settings" className={styles.navLink}>⚙️ Settings</Link>
           <button onClick={handleLogout} className={styles.mobileLogoutBtn}>

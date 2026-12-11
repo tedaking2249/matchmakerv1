@@ -75,6 +75,16 @@ const AdminSidebar = () => {
           </svg>
           Chat Rooms
         </NavLink>
+        <NavLink
+          to="/admin/news"
+          className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M3 11v2a1 1 0 0 0 1 1h3l7 5V5L7 10H4a1 1 0 0 0-1 1z"/>
+            <path d="M18 9a4 4 0 0 1 0 6"/>
+          </svg>
+          Announce
+        </NavLink>
       </nav>
 
       {/* Logout */}
