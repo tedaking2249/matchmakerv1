@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import styles from './DiscoveryCard.module.css';
+import MobileCard from '../../mobile/MobileCard';
+import useIsMobile from '../../hooks/useIsMobile';
 
 const parseInterests = (value) => {
   if (Array.isArray(value)) {
@@ -304,4 +306,8 @@ const DiscoveryCard = ({
   );
 };
 
-export default DiscoveryCard;
+export default function ResponsiveCard(props) {
+  return useIsMobile()
+    ? <MobileCard key={props.profile?.user_id} {...props} />
+    : <DiscoveryCard {...props} />;
+}

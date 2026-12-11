@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/common/Navbar';
 import api from '../../api/axios';
 import styles from './ProfilePage.module.css';
+import MobileProfile from '../../mobile/MobileProfile';
+import useIsMobile from '../../hooks/useIsMobile';
 import PhotoViewer from '../../components/common/PhotoViewer';
 
 const ProfilePage = () => {
@@ -14,6 +16,7 @@ const ProfilePage = () => {
     profileVisibility:  true,
   });
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [showPhotos, setShowPhotos] = useState(false);
 
   useEffect(() => {
@@ -68,6 +71,10 @@ const ProfilePage = () => {
       desc: 'Control who can see your profile in discovery',
     },
   ];
+
+  if (isMobile) {
+    return <MobileProfile {...{ profile, setProfile, interests, settingsList, settings, handleToggle, navigate, showPhotos, setShowPhotos, fallbackAvatar }} />;
+  }
 
   return (
     <div className={styles.pageContainer}>
