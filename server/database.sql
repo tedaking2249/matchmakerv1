@@ -134,7 +134,7 @@ CREATE INDEX idx_notifications_user    ON notifications (user_id, is_read);
 -- The rows below use placeholder hashes that createAdmin.js replaces.
 -- ============================================================
 INSERT INTO users (full_name, email, password_hash, role, gender, status, is_verified)
-VALUES ('UniMatch Admin', 'admin@unimatch.com', 'PLACEHOLDER', 'Admin', 'Male', 'Active', TRUE);
+VALUES ('UniMatch Admin', 'tewodrosh92@gmail.com', 'PLACEHOLDER', 'Admin', 'Male', 'Active', TRUE);
 INSERT INTO profiles (user_id, age, major, bio, profile_picture, university)
 VALUES (LAST_INSERT_ID(), 25, 'Administration', 'UniMatch Platform Administrator',
 'https://ui-avatars.com/api/?name=Admin&background=a349a4&color=fff&size=150', 'UniMatch HQ');

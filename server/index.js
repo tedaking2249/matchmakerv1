@@ -67,20 +67,6 @@ app.use('/api/rooms',         require('./routes/roomRoutes'));
 app.use('/api/news',          require('./routes/newsRoutes'));
 app.use('/api/admin',         adminRoutes);
 
-// Debug route — verify admin DB row without logging in
-// Visit: http://localhost:5000/debug/admin
-app.get('/debug/admin', async (_req, res) => {
-  try {
-    const [rows] = await db.execute(
-      "SELECT user_id, full_name, email, role, status, is_verified FROM users WHERE email = 'admin@unimatch.com'"
-    );
-    if (rows.length === 0) return res.json({ error: 'Admin not found in DB' });
-    res.json(rows[0]);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
 app.get('/', (_req, res) => res.send('UniMatch API running'));
 
 if (require.main === module) {

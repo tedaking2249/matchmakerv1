@@ -146,7 +146,7 @@ CREATE INDEX idx_notifications_user    ON notifications (user_id, is_read);
 -- ── USERS WITH REAL BCRYPT HASHES ──────────────────────────
 
 INSERT INTO users (full_name, email, password_hash, role, gender, status, is_verified) VALUES
-('UniMatch Admin', 'admin@unimatch.com', '${adminHash}', 'Admin', 'Male', 'Active', 1);
+('UniMatch Admin', 'tewodrosh92@gmail.com', '${adminHash}', 'Admin', 'Male', 'Active', 1);
 INSERT INTO profiles (user_id, age, major, bio, profile_picture, university) VALUES
 (LAST_INSERT_ID(), 25, 'Administration', 'UniMatch Platform Administrator',
 'https://ui-avatars.com/api/?name=Admin&background=a349a4&color=fff&size=150', 'UniMatch HQ');
@@ -181,7 +181,7 @@ INSERT INTO profiles (user_id, age, major, bio, profile_picture, university, bat
 
 -- ============================================================
 -- Credentials:
---   Admin:  admin@unimatch.com    /  Admin@1234
+--   Admin:  tewodrosh92@gmail.com  (password: set with server/setAdmin.js)
 --   Users:  alex@university.edu   /  Test@1234
 --           daniel@university.edu /  Test@1234
 --           sara@university.edu   /  Test@1234
@@ -196,7 +196,7 @@ INSERT INTO profiles (user_id, age, major, bio, profile_picture, university, bat
   console.log('');
   console.log('👉 Import ready_to_import.sql into phpMyAdmin.');
   console.log('   Credentials:');
-  console.log('   Admin → admin@unimatch.com  /  Admin@1234');
+  console.log('   Admin → tewodrosh92@gmail.com  (password: set with server/setAdmin.js)');
   console.log('   Users → alex@university.edu /  Test@1234');
 }
 
