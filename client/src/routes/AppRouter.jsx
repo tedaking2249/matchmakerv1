@@ -9,6 +9,7 @@ import LoginPage        from '../pages/auth/LoginPage';
 import RegisterPage     from '../pages/auth/RegisterPage';
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
 import ResetPasswordPage  from '../pages/auth/ResetPasswordPage';
+import LikesPage from '../pages/user/LikesPage';
 import HomePage         from '../pages/user/HomePage';
 import DiscoverPage     from '../pages/user/DiscoverPage';
 import MatchesPage      from '../pages/user/MatchesPage';
@@ -74,6 +75,7 @@ const AppRouter = () => (
       <Route path="/admin/news" element={<AdminRoute><NewsPage /></AdminRoute>} />
 
       {/* Catch-all */}
+      <Route path="/likes" element={<ProtectedRoute><LikesPage /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </Router>

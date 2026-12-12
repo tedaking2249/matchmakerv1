@@ -3,6 +3,7 @@ import Navbar from '../../components/common/Navbar';
 import AdminSidebar from '../../components/common/AdminSidebar';
 import dash from '../admin/AdminDashboard.module.css';
 import api from '../../api/axios';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import s from './RoomsPage.module.css';
 
@@ -27,6 +28,12 @@ export default function NewsPage() {
   const loadChat = () => api.get(`/news/messages/${chat.user_id}`).then(r => setMessages(r.data)).catch(fail);
 
   useEffect(() => { loadNews(); }, []);
+  const location = useLocation();
+  useEffect(() => {
+    if (!isAdmin && user?.id && new URLSearchParams(location.search).get('chat') === 'admin') {
+      setChat({ user_id: user.id, full_name: 'Admin' });
+    }
+  }, [isAdmin, user?.id, location.search]);
   useEffect(() => { loadUsers(); }, [search, chat]);
   useEffect(() => {
     if (!chat) return undefined;

@@ -77,7 +77,7 @@ router.post('/messages/:userId', protect, handle(async (req, res, isAdmin) => {
   const [target] = await db.execute('SELECT user_id FROM users WHERE user_id = ?', [owner]);
   if (!target.length) return res.status(404).json({ error: 'User not found' });
   await db.execute('INSERT INTO admin_messages (user_id, from_admin, message_text) VALUES (?, ?, ?)', [owner, isAdmin ? 1 : 0, text]);
-  if (isAdmin) await db.execute("INSERT INTO notifications (user_id, type, content) VALUES (?, 'System', ?)", [owner, 'You have a new message from the Admin. Open News to reply.']);
+  if (isAdmin) await db.execute("INSERT INTO notifications (user_id, type, content) VALUES (?, 'System', ?)", [owner, 'You have a new message from the Admin. Tap to read and reply.']);
   res.status(201).json({ success: true });
 }));
 

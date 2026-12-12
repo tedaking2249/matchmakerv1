@@ -246,4 +246,37 @@ router.get('/all', protect, async (req, res) => {
   }
 });
 
+/**
+ * GET /api/matches/likes  (WHO_LIKED_ME)
+ * People who liked me that I have not liked back and am not matched with
+ */
+router.get('/likes', protect, async (req, res) => {
+  try {
+    const me = req.user.id;
+    const [rows] = await db.execute(`
+      SELECT u.user_id, u.full_name,
+        COALESCE(p.profile_picture, '') AS profile_picture,
+        COALESCE(p.major, '')           AS major,
+        COALESCE(p.age, 0)              AS age,
+        COALESCE(p.bio, '')             AS bio,
+        COALESCE(p.university, '')      AS university
+      FROM interactions i
+      JOIN users u ON u.user_id = i.sender_id
+      JOIN profiles p ON p.user_id = u.user_id
+      WHERE i.receiver_id = ? AND i.action_type = 'Like'
+        AND NOT EXISTS (SELECT 1 FROM interactions j
+                        WHERE j.sender_id = ? AND j.receiver_id = i.sender_id AND j.action_type = 'Like')
+        AND NOT EXISTS (SELECT 1 FROM matches m
+                        WHERE (m.user_one_id = ? AND m.user_two_id = i.sender_id)
+                           OR (m.user_one_id = i.sender_id AND m.user_two_id = ?))
+      ORDER BY i.interaction_id DESC
+      LIMIT 100
+    `, [me, me, me, me]);
+    res.json(rows);
+  } catch (error) {
+    console.error('Likes error:', error.sqlMessage || error.message);
+    res.status(500).json({ error: 'Failed to load likes' });
+  }
+});
+
 module.exports = router;
