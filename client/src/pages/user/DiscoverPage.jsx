@@ -33,6 +33,14 @@ const DiscoverPage = () => {
     fetchProfiles();
   }, []);
 
+  // Start over once everyone has been seen
+  useEffect(() => {
+    if (loading || profiles.length === 0 || currentIndex < profiles.length) return;
+    api.get('/matches/discovery')
+      .then(res => { if (res.data.length) { setProfiles(res.data); setCurrentIndex(0); } })
+      .catch(() => {});
+  }, [currentIndex, profiles.length, loading]);
+
   const handleAction = async (type) => {
     const target = profiles[currentIndex];
     if (!target) return;

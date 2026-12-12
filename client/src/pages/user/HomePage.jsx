@@ -104,6 +104,12 @@ const HomePage = () => {
     }
   };
 
+  // Start over once everyone has been seen, keeping the current filters
+  useEffect(() => {
+    if (loading || profiles.length === 0 || currentIndex < profiles.length) return;
+    fetchProfiles(applied);
+  }, [currentIndex, profiles.length, loading]);
+
   const handleCloseMatch = () => {
     setShowMatchOverlay(false);
     setMatchedUser(null);

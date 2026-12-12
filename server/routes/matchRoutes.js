@@ -6,6 +6,10 @@ const { protect } = require('../middleware/authMiddleware');
 /**
  * GET /api/matches/discovery
  */
+// When a user has seen everyone, start over, but never show matched or blocked users
+const FRESH_SEEN = 'SELECT receiver_id FROM interactions WHERE sender_id = ?';
+const RECYCLE_SEEN = 'SELECT i.receiver_id FROM interactions i WHERE i.sender_id = ? AND EXISTS (SELECT 1 FROM interactions j WHERE j.sender_id = i.receiver_id AND j.receiver_id = i.sender_id AND j.action_type = i.action_type)';
+
 router.get('/discovery', protect, async (req, res) => {
   try {
     const userId = req.user.id;
@@ -17,7 +21,9 @@ router.get('/discovery', protect, async (req, res) => {
 
     const targetGender = userRecord[0].gender === 'Male' ? 'Female' : 'Male';
 
-    const [profiles] = await db.execute(`
+    let profiles = [];
+    for (const recycle of [false, true]) {
+    [profiles] = await db.execute(`
       SELECT
         u.user_id, u.full_name, u.gender,
         COALESCE(u.is_verified, 0)         AS is_verified,
@@ -34,7 +40,7 @@ router.get('/discovery', protect, async (req, res) => {
       WHERE u.gender = ?
         AND u.user_id != ?
         AND u.user_id NOT IN (
-          SELECT receiver_id FROM interactions WHERE sender_id = ?
+          ${recycle ? RECYCLE_SEEN : FRESH_SEEN}
         )
         AND COALESCE(p.age, 18) BETWEEN ? AND ?
         AND COALESCE(p.university, '') LIKE ?
@@ -45,6 +51,8 @@ router.get('/discovery', protect, async (req, res) => {
         parseInt(req.query.maxAge, 10) || 99,
         '%' + (req.query.university || '') + '%',
         '%' + (req.query.year || '') + '%']);
+    if (profiles.length) break;
+    }
 
     if (profiles.length > 0) {
       try {
@@ -95,10 +103,11 @@ router.post('/interaction', protect, async (req, res) => {
     return res.status(400).json({ error: 'receiverId and type are required' });
 
   try {
+    const [prevRows] = await db.execute('SELECT action_type FROM interactions WHERE sender_id = ? AND receiver_id = ?', [senderId, receiverId]);
     // Record interaction (ignore duplicate)
     try {
       await db.execute(
-        'INSERT INTO interactions (sender_id, receiver_id, action_type) VALUES (?, ?, ?)',
+        'INSERT INTO interactions (sender_id, receiver_id, action_type) VALUES (?, ?, ?) ON CONFLICT (sender_id, receiver_id) DO UPDATE SET action_type = EXCLUDED.action_type',
         [senderId, receiverId, type]
       );
     } catch (dupError) {
@@ -110,6 +119,7 @@ router.post('/interaction', protect, async (req, res) => {
     if (type === 'Like') {
       // Notify receiver using 'System' type (since 'Like' not in ENUM)
       try {
+        if (prevRows[0]?.action_type === 'Like') throw new Error('already notified');
         await db.execute(
           `INSERT INTO notifications (user_id, type, content)
            VALUES (?, 'System', 'Someone liked your profile! 💜')`,
