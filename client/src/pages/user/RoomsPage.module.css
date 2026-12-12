@@ -21,3 +21,32 @@
 .mine { align-self: flex-end; background: #f6ecf9; }
 .chat .bubble button { padding: 2px 8px; margin-right: 4px; font-size: .7rem; }
 @media (max-width: 767px) { .create { grid-template-columns: 1fr; } }
+
+
+/* room-bubble-colors: same colors as the private chat (rooms and admin chat) */
+.chat .bubble.mine {
+  background: linear-gradient(135deg, #f72585, #7209b7);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.chat .bubble.mine small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.chat .bubble.mine button {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.chat .bubble:not(.mine) {
+  background: #f1f0f5;
+  color: #2b2b33;
+  border-color: #e4e1ec;
+}
+
+.chat .bubble:not(.mine) small {
+  color: #7a2f7b;
+  font-weight: 600;
+}
