@@ -423,9 +423,43 @@
   font-size: 0.8rem;
 }
 
+/* compact-pc-card: fit the card to the screen so the buttons never need scrolling */
 @media (min-width: 681px) {
   .discoveryCard {
-    height: 760px;
+    max-width: 480px;
+    height: 600px;
+    height: min(600px, calc(100dvh - 230px));
+    min-height: 430px;
+  }
+
+  .imageSection {
+    height: 44%;
+    min-height: 190px;
+  }
+
+  .imageOverlay {
+    padding: 30px 20px 14px;
+  }
+
+  .nameHeading {
+    font-size: 1.35rem;
+  }
+
+  .infoSection {
+    padding: 14px 22px 0;
+  }
+
+  .likeBtn {
+    width: 66px;
+    height: 66px;
+    font-size: 1.6rem;
+  }
+
+  .skipBtn,
+  .superLikeBtn {
+    width: 50px;
+    height: 50px;
+    font-size: 1.15rem;
   }
 }
 
