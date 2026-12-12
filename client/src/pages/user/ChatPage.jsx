@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import useChatKey from '../../hooks/useChatKey';
+import ChatLock from '../../components/common/ChatLock';
+import { encryptMessage, decryptMessage } from '../../utils/e2ee';
 import Navbar from '../../components/common/Navbar';
 import styles from './ChatPage.module.css';
 import PhotoViewer from '../../components/common/PhotoViewer';
@@ -43,6 +46,9 @@ const ChatPage = () => {
   const user     = JSON.parse(localStorage.getItem('user') || '{}');
   const senderId = (user?.user_id || user?.id)?.toString();
 
+  const chat = useChatKey(senderId, receiverId, receiver?.match_id);
+  const chatSecret = chat.key;
+
   // ── Step 1: Verify match ──
   useEffect(() => {
     if (!receiverId) return;
@@ -76,6 +82,11 @@ const ChatPage = () => {
     createdAt: { seconds: new Date(m.sent_at).getTime() / 1000 },
   });
 
+  const readMessage = async (m) => {
+    const { text, encrypted } = await decryptMessage(chatSecret, m.message_text, m.sender_id);
+    return { ...toMessage(m), text, encrypted };
+  };
+
   // A short fingerprint so we only re-render when something actually changed
   // (new message OR a message became "read")
   const signature = (list) =>
@@ -83,7 +94,7 @@ const ChatPage = () => {
 
   // Check for new messages, read receipts and typing every 3 seconds
   useEffect(() => {
-    if (!isMatched || !receiver?.match_id) return;
+    if (!isMatched || !receiver?.match_id || !chatSecret) return;
     let active = true;
     let timer;
     const load = async () => {
@@ -93,7 +104,8 @@ const ChatPage = () => {
           api.get(`/messages/${receiver.match_id}/typing`).catch(() => ({ data: { typing: false } })),
         ]);
         if (!active) return;
-        const next = res.data.map(toMessage);
+        const next = await Promise.all(res.data.map(readMessage));
+        if (!active) return;
         setMessages(prev => (signature(prev) === signature(next) ? prev : next));
         setOtherTyping(Boolean(typingRes.data?.typing));
         setChatError('');
@@ -105,7 +117,7 @@ const ChatPage = () => {
     setMessages([]);
     load();
     return () => { active = false; clearTimeout(timer); };
-  }, [isMatched, receiver?.match_id]);
+  }, [isMatched, receiver?.match_id, chatSecret]);
 
   const list = (text) => (text || '').split(',').map(i => i.trim()).filter(Boolean);
   const mine = list(user?.interests).map(i => i.toLowerCase());
@@ -166,8 +178,8 @@ const ChatPage = () => {
     setSending(true);
     try {
       const text = newMessage.trim();
-      await api.put('/messages/' + editingId, { messageText: text });
-      setMessages(prev => prev.map(m => (m.id === editingId ? { ...m, text, edited: true } : m)));
+      await api.put('/messages/' + editingId, { messageText: await encryptMessage(chatSecret, text, senderId) });
+      setMessages(prev => prev.map(m => (m.id === editingId ? { ...m, text, edited: true, encrypted: true } : m)));
       cancelEdit();
     } catch {
       setChatError('Could not edit the message. Please try again.');
@@ -193,8 +205,10 @@ const ChatPage = () => {
     if (editingId) { await saveEdit(); return; }
     setSending(true);
     try {
-      const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText: newMessage });
-      setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, toMessage(res.data)]));
+      const messageText = await encryptMessage(chatSecret, newMessage.trim(), senderId);
+      const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText });
+      const sent = await readMessage(res.data);
+      setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, sent]));
       setNewMessage('');
       stopTyping();
     } catch (error) {
@@ -257,6 +271,15 @@ const ChatPage = () => {
             Go Discover
           </button>
         </div>
+      </div>
+    );
+  }
+
+  if (!chatSecret) {
+    return (
+      <div className={styles.chatWrapper}>
+        <Navbar />
+        <ChatLock status={chat.status} unlock={chat.unlock} retry={chat.retry} />
       </div>
     );
   }
@@ -324,7 +347,7 @@ const ChatPage = () => {
             return (
               <div key={msg.id} className={isMine ? styles.sent : styles.received}>
                 <div className={styles.bubble}>
-                  <span className={styles.msgText}>{msg.text}{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}</span>
+                  <span className={styles.msgText}>{msg.text}{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}{!msg.encrypted && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (not encrypted)</em>}</span>
                   <span className={styles.time}>
                     {formatTime(msg.createdAt)}
                     {isMine && (
