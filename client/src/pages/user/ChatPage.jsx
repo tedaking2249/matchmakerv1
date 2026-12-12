@@ -27,6 +27,7 @@ const ChatPage = () => {
   const [chatError,  setChatError]  = useState('');
   const [otherTyping, setOtherTyping] = useState(false);
   const lastTypingPing = useRef(0);
+  const [editingId, setEditingId] = useState(null);
 
   // FIX: Report modal state
   const [showReport,    setShowReport]    = useState(false);
@@ -71,13 +72,14 @@ const ChatPage = () => {
     text: m.message_text,
     senderId: String(m.sender_id),
     isRead: Number(m.is_read) === 1,
+    edited: Boolean(m.edited_at),
     createdAt: { seconds: new Date(m.sent_at).getTime() / 1000 },
   });
 
   // A short fingerprint so we only re-render when something actually changed
   // (new message OR a message became "read")
   const signature = (list) =>
-    `${list.length}:${list.at(-1)?.id}:${list.filter(m => m.isRead).length}`;
+    list.length + ':' + (list.at(-1)?.id) + ':' + list.filter(m => m.isRead).length + ':' + list.reduce((n, m) => n + m.text.length, 0);
 
   // Check for new messages, read receipts and typing every 3 seconds
   useEffect(() => {
@@ -150,9 +152,45 @@ const ChatPage = () => {
     (found, m, i) => (m.senderId === senderId && m.isRead ? i : found), -1
   );
 
+  const startEdit = (msg) => {
+    setEditingId(msg.id);
+    setNewMessage(msg.text);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setNewMessage('');
+  };
+
+  const saveEdit = async () => {
+    setSending(true);
+    try {
+      const text = newMessage.trim();
+      await api.put('/messages/' + editingId, { messageText: text });
+      setMessages(prev => prev.map(m => (m.id === editingId ? { ...m, text, edited: true } : m)));
+      cancelEdit();
+    } catch {
+      setChatError('Could not edit the message. Please try again.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const deleteMessage = async (id) => {
+    if (!window.confirm('Delete this message for both of you?')) return;
+    try {
+      await api.delete('/messages/' + id);
+      setMessages(prev => prev.filter(m => m.id !== id));
+      if (editingId === id) cancelEdit();
+    } catch {
+      setChatError('Could not delete the message. Please try again.');
+    }
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || sending || !isMatched || !receiver?.match_id) return;
+    if (editingId) { await saveEdit(); return; }
     setSending(true);
     try {
       const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText: newMessage });
@@ -286,7 +324,7 @@ const ChatPage = () => {
             return (
               <div key={msg.id} className={isMine ? styles.sent : styles.received}>
                 <div className={styles.bubble}>
-                  <span className={styles.msgText}>{msg.text}</span>
+                  <span className={styles.msgText}>{msg.text}{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}</span>
                   <span className={styles.time}>
                     {formatTime(msg.createdAt)}
                     {isMine && (
@@ -299,6 +337,20 @@ const ChatPage = () => {
                     )}
                   </span>
                 </div>
+                {isMine && (
+                  <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', padding: '2px 6px' }}>
+                    {['Edit', 'Delete'].map(label => (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => (label === 'Edit' ? startEdit(msg) : deleteMessage(msg.id))}
+                        style={{ background: 'none', border: 'none', padding: 0, color: 'inherit', opacity: 0.6, fontSize: '0.72rem', textDecoration: 'underline', cursor: 'pointer' }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {isMine && i === lastSeenIndex && <div className={styles.seenLabel}>Seen</div>}
               </div>
             );
@@ -323,6 +375,7 @@ const ChatPage = () => {
             disabled={sending}
             autoFocus
           />
+          {editingId && <button type="button" onClick={cancelEdit}>Cancel</button>}
           <button type="submit" disabled={!newMessage.trim() || sending}>
             {sending ? '…' : '➤'}
           </button>

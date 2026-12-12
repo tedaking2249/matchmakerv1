@@ -39,8 +39,9 @@ router.get('/:matchId', protect, async (req, res) => {
     );
 
 
+    await ensureEditedColumn();
     const [messages] = await db.execute(
-      `SELECT message_id, sender_id, message_text, is_read, sent_at
+      `SELECT message_id, sender_id, message_text, is_read, sent_at, edited_at
        FROM messages
        WHERE match_id = ?
        ORDER BY sent_at ASC`,
@@ -164,6 +165,45 @@ router.get('/:matchId/typing', protect, async (req, res) => {
   } catch (error) {
     console.error('Typing check error:', error.message);
     res.status(500).json({ error: 'Failed to check typing status' });
+  }
+});
+
+let editedReady;
+function ensureEditedColumn() {
+  return (editedReady ||= db.execute('ALTER TABLE messages ADD COLUMN IF NOT EXISTS edited_at TIMESTAMPTZ')
+    .catch(err => { editedReady = null; throw err; }));
+}
+
+/** PUT /api/messages/:messageId  { messageText }  (own messages only) */
+router.put('/:messageId', protect, async (req, res) => {
+  const text = req.body.messageText?.trim();
+  if (!text) return res.status(400).json({ error: 'Message text is required' });
+  try {
+    await ensureEditedColumn();
+    const [result] = await db.execute(
+      'UPDATE messages SET message_text = ?, edited_at = NOW() WHERE message_id = ? AND sender_id = ?',
+      [text, req.params.messageId, req.user.id]
+    );
+    if (!result.affectedRows) return res.status(404).json({ error: 'Message not found' });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Edit message error:', error.message);
+    res.status(500).json({ error: 'Failed to edit message' });
+  }
+});
+
+/** DELETE /api/messages/:messageId  (own messages only) */
+router.delete('/:messageId', protect, async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      'DELETE FROM messages WHERE message_id = ? AND sender_id = ?',
+      [req.params.messageId, req.user.id]
+    );
+    if (!result.affectedRows) return res.status(404).json({ error: 'Message not found' });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Delete message error:', error.message);
+    res.status(500).json({ error: 'Failed to delete message' });
   }
 });
 
