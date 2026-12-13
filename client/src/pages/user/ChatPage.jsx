@@ -7,6 +7,8 @@ import { encryptMessage, decryptMessage } from '../../utils/e2ee';
 import Navbar from '../../components/common/Navbar';
 import styles from './ChatPage.module.css';
 import PhotoViewer from '../../components/common/PhotoViewer';
+import MediaControls from '../../components/chat/MediaControls';
+import EncryptedMedia, { parseMedia } from '../../components/chat/EncryptedMedia';
 
 // FIX: Report reasons including Scam
 const REPORT_REASONS = [
@@ -199,6 +201,13 @@ const ChatPage = () => {
     }
   };
 
+  const sendMedia = async (text) => {
+    const messageText = await encryptMessage(chatSecret, text, senderId);
+    const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText });
+    const sent = await readMessage(res.data);
+    setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, sent]));
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || sending || !isMatched || !receiver?.match_id) return;
@@ -347,7 +356,7 @@ const ChatPage = () => {
             return (
               <div key={msg.id} className={isMine ? styles.sent : styles.received}>
                 <div className={styles.bubble}>
-                  <span className={styles.msgText}>{msg.text}{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}{!msg.encrypted && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (not encrypted)</em>}</span>
+                  <span className={styles.msgText}>{parseMedia(msg.text) ? <EncryptedMedia meta={parseMedia(msg.text)} secret={chatSecret} senderId={msg.senderId} /> : msg.text}{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}{!msg.encrypted && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (not encrypted)</em>}</span>
                   <span className={styles.time}>
                     {formatTime(msg.createdAt)}
                     {isMine && (
@@ -362,7 +371,7 @@ const ChatPage = () => {
                 </div>
                 {isMine && (
                   <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', padding: '2px 6px' }}>
-                    {['Edit', 'Delete'].map(label => (
+                    {(parseMedia(msg.text) ? ['Delete'] : ['Edit', 'Delete']).map(label => (
                       <button
                         key={label}
                         type="button"
@@ -390,6 +399,7 @@ const ChatPage = () => {
 
         {/* Input */}
         <form onSubmit={sendMessage} className={styles.inputArea}>
+          <MediaControls secret={chatSecret} senderId={senderId} matchId={receiver?.match_id} disabled={sending} onSend={sendMedia} onError={setChatError} />
           <input
             value={newMessage}
             onChange={e => handleTyping(e.target.value)}

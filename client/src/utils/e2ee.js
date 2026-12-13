@@ -77,3 +77,25 @@ export async function decryptMessage(key, stored, senderId) {
     return { text: 'This message cannot be decrypted.', encrypted: true };
   }
 }
+
+
+// Encrypts / decrypts raw file bytes (photos, voice) with the same chat key
+export async function encryptBytes(key, buffer, senderId) {
+  const iv = randomBytes(12);
+  const data = await subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: enc.encode(String(senderId)) },
+    key, buffer
+  );
+  const out = new Uint8Array(12 + data.byteLength);
+  out.set(iv, 0);
+  out.set(new Uint8Array(data), 12);
+  return out;
+}
+
+export async function decryptBytes(key, buffer, senderId) {
+  const bytes = new Uint8Array(buffer);
+  return subtle.decrypt(
+    { name: 'AES-GCM', iv: bytes.slice(0, 12), additionalData: enc.encode(String(senderId)) },
+    key, bytes.slice(12)
+  );
+}
