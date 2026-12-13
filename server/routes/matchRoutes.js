@@ -2,6 +2,7 @@ const express = require('express');
 const router  = express.Router();
 const db      = require('../config/db');
 const { protect } = require('../middleware/authMiddleware');
+const { open } = require('../config/messageCrypto');
 
 /**
  * GET /api/matches/discovery
@@ -249,7 +250,7 @@ router.get('/all', protect, async (req, res) => {
       WHERE m.user_one_id = ? OR m.user_two_id = ?
       ORDER BY m.created_at DESC
     `, [userId, userId, userId, userId]);
-    res.json(matches);
+    res.json(matches.map(x => { const t = open(x.last_message); return typeof t === 'string' && t.startsWith('[img]') ? { ...x, last_message: 'Photo' } : typeof t === 'string' && t.startsWith('[audio]') ? { ...x, last_message: 'Voice message' } : { ...x, last_message: t }; }));
   } catch (error) {
     console.error('All-Matches Error:', error.sqlMessage || error.message);
     res.status(500).json({ error: 'Failed to fetch matches' });

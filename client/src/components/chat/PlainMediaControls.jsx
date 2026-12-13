@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import api from '../../api/axios';
-import { encryptBytes } from '../../utils/e2ee';
 
-// Shrink photos before encrypting so they are fast and stay under the 4 MB limit
+// Shrink photos before uploading so they are fast and stay under the 4 MB limit
 async function compressImage(file) {
   if (file.type === 'image/gif') return file;
   const bitmap = await createImageBitmap(file);
@@ -19,7 +18,8 @@ async function compressImage(file) {
   return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-export default function MediaControls({ secret, senderId, matchId, disabled, onSend, onError }) {
+// Photo + voice buttons for chat rooms and the admin chat (not end-to-end encrypted)
+export default function PlainMediaControls({ disabled, onSend, onError }) {
   const fileRef = useRef(null);
   const rec = useRef({ recorder: null, chunks: [], timer: null, limit: null, cancelled: false });
   const [busy, setBusy] = useState(false);
@@ -34,16 +34,13 @@ export default function MediaControls({ secret, senderId, matchId, disabled, onS
     try { if (r.recorder && r.recorder.state !== 'inactive') r.recorder.stop(); } catch (e) { /* ignore */ }
   }, []);
 
-  // Encrypt in the browser, upload the unreadable bytes, then send the (also encrypted) link
-  const sendFile = async (file, kind) => {
+  const sendFile = async (file) => {
     setBusy(true);
     try {
-      const sealed = await encryptBytes(secret, await file.arrayBuffer(), senderId);
       const form = new FormData();
-      form.append('matchId', matchId);
-      form.append('file', new Blob([sealed], { type: 'application/octet-stream' }), 'media.bin');
-      const res = await api.post('/media/upload', form);
-      await onSend('[media]' + JSON.stringify({ k: kind, u: res.data.url, t: file.type }));
+      form.append('file', file);
+      const res = await api.post('/chat-media/upload', form);
+      await onSend('[' + res.data.kind + ']' + res.data.url);
     } catch (err) {
       onError(err.response?.data?.error || 'Could not send. Please try again.');
     } finally {
@@ -60,7 +57,7 @@ export default function MediaControls({ secret, senderId, matchId, disabled, onS
       onError('That photo could not be read. Try a JPG or PNG.');
       return;
     }
-    await sendFile(ready, 'img');
+    await sendFile(ready);
   };
 
   const finishRecording = (cancel) => {
@@ -94,7 +91,8 @@ export default function MediaControls({ secret, senderId, matchId, disabled, onS
       setRecording(false);
       if (r.cancelled || !r.chunks.length) return;
       const type = recorder.mimeType || r.chunks[0].type || 'audio/webm';
-      await sendFile(new File([new Blob(r.chunks, { type })], 'voice', { type }), 'audio');
+      const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+      await sendFile(new File([new Blob(r.chunks, { type })], 'voice.' + ext, { type }));
     };
     recorder.start();
     setSeconds(0);

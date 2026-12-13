@@ -2,6 +2,8 @@ const express = require('express');
 const router  = express.Router();
 const db      = require('../config/db');
 const { protect } = require('../middleware/authMiddleware');
+const { seal, open } = require('../config/messageCrypto');
+const { mediaProblem } = require('../config/mediaLinks');
 
 /**
  * GET /api/messages/:matchId
@@ -47,7 +49,7 @@ router.get('/:matchId', protect, async (req, res) => {
        ORDER BY sent_at ASC`,
       [matchId]
     );
-    res.json(messages);
+    res.json(messages.map(m => ({ ...m, message_text: open(m.message_text) })));
   } catch (error) {
     console.error('Fetch messages error:', error);
     res.status(500).json({ error: 'Failed to fetch messages' });
@@ -66,6 +68,9 @@ router.post('/send', protect, async (req, res) => {
   if (!messageText?.trim())
     return res.status(400).json({ error: 'Message text is required' });
 
+  const mediaBad = mediaProblem(messageText);
+  if (mediaBad) return res.status(400).json({ error: mediaBad });
+
   try {
     // Security: verify sender is part of this match
     const [matchCheck] = await db.execute(
@@ -77,7 +82,7 @@ router.post('/send', protect, async (req, res) => {
 
     const [result] = await db.execute(
       'INSERT INTO messages (match_id, sender_id, message_text) VALUES (?, ?, ?)',
-      [matchId, senderId, messageText.trim()]
+      [matchId, senderId, seal(messageText.trim())]
     );
 
     // Determine the receiver and create a notification
@@ -93,7 +98,7 @@ router.post('/send', protect, async (req, res) => {
     const [newMsg] = await db.execute(
       'SELECT * FROM messages WHERE message_id = ?', [result.insertId]
     );
-    res.status(201).json(newMsg[0]);
+    res.status(201).json({ ...newMsg[0], message_text: open(newMsg[0].message_text) });
   } catch (error) {
     console.error('Send message error:', error);
     res.status(500).json({ error: 'Failed to send message' });
@@ -182,7 +187,7 @@ router.put('/:messageId', protect, async (req, res) => {
     await ensureEditedColumn();
     const [result] = await db.execute(
       'UPDATE messages SET message_text = ?, edited_at = NOW() WHERE message_id = ? AND sender_id = ?',
-      [text, req.params.messageId, req.user.id]
+      [seal(text), req.params.messageId, req.user.id]
     );
     if (!result.affectedRows) return res.status(404).json({ error: 'Message not found' });
     res.json({ success: true });

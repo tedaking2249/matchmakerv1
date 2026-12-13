@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import useChatKey from '../../hooks/useChatKey';
-import ChatLock from '../../components/common/ChatLock';
-import { encryptMessage, decryptMessage } from '../../utils/e2ee';
 import Navbar from '../../components/common/Navbar';
 import styles from './ChatPage.module.css';
 import PhotoViewer from '../../components/common/PhotoViewer';
-import MediaControls from '../../components/chat/MediaControls';
-import EncryptedMedia, { parseMedia } from '../../components/chat/EncryptedMedia';
+import MessageBody, { isMediaText } from '../../components/chat/MessageBody';
+import PlainMediaControls from '../../components/chat/PlainMediaControls';
 
 // FIX: Report reasons including Scam
 const REPORT_REASONS = [
@@ -48,8 +45,6 @@ const ChatPage = () => {
   const user     = JSON.parse(localStorage.getItem('user') || '{}');
   const senderId = (user?.user_id || user?.id)?.toString();
 
-  const chat = useChatKey(senderId, receiverId, receiver?.match_id);
-  const chatSecret = chat.key;
 
   // ── Step 1: Verify match ──
   useEffect(() => {
@@ -84,10 +79,12 @@ const ChatPage = () => {
     createdAt: { seconds: new Date(m.sent_at).getTime() / 1000 },
   });
 
-  const readMessage = async (m) => {
-    const { text, encrypted } = await decryptMessage(chatSecret, m.message_text, m.sender_id);
-    return { ...toMessage(m), text, encrypted };
-  };
+  const readMessage = async (m) => ({
+    ...toMessage(m),
+    text: String(m.message_text).startsWith('e1:')
+      ? 'This message was sent with the old encrypted chat and can no longer be opened.'
+      : m.message_text,
+  });
 
   // A short fingerprint so we only re-render when something actually changed
   // (new message OR a message became "read")
@@ -96,7 +93,7 @@ const ChatPage = () => {
 
   // Check for new messages, read receipts and typing every 3 seconds
   useEffect(() => {
-    if (!isMatched || !receiver?.match_id || !chatSecret) return;
+    if (!isMatched || !receiver?.match_id) return;
     let active = true;
     let timer;
     const load = async () => {
@@ -119,7 +116,7 @@ const ChatPage = () => {
     setMessages([]);
     load();
     return () => { active = false; clearTimeout(timer); };
-  }, [isMatched, receiver?.match_id, chatSecret]);
+  }, [isMatched, receiver?.match_id]);
 
   const list = (text) => (text || '').split(',').map(i => i.trim()).filter(Boolean);
   const mine = list(user?.interests).map(i => i.toLowerCase());
@@ -180,7 +177,7 @@ const ChatPage = () => {
     setSending(true);
     try {
       const text = newMessage.trim();
-      await api.put('/messages/' + editingId, { messageText: await encryptMessage(chatSecret, text, senderId) });
+      await api.put('/messages/' + editingId, { messageText: text });
       setMessages(prev => prev.map(m => (m.id === editingId ? { ...m, text, edited: true, encrypted: true } : m)));
       cancelEdit();
     } catch {
@@ -202,7 +199,7 @@ const ChatPage = () => {
   };
 
   const sendMedia = async (text) => {
-    const messageText = await encryptMessage(chatSecret, text, senderId);
+    const messageText = text;
     const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText });
     const sent = await readMessage(res.data);
     setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, sent]));
@@ -214,7 +211,7 @@ const ChatPage = () => {
     if (editingId) { await saveEdit(); return; }
     setSending(true);
     try {
-      const messageText = await encryptMessage(chatSecret, newMessage.trim(), senderId);
+      const messageText = newMessage.trim();
       const res = await api.post('/messages/send', { matchId: receiver.match_id, messageText });
       const sent = await readMessage(res.data);
       setMessages(prev => (prev.some(m => m.id === res.data.message_id) ? prev : [...prev, sent]));
@@ -284,14 +281,6 @@ const ChatPage = () => {
     );
   }
 
-  if (!chatSecret) {
-    return (
-      <div className={styles.chatWrapper}>
-        <Navbar />
-        <ChatLock status={chat.status} unlock={chat.unlock} retry={chat.retry} />
-      </div>
-    );
-  }
 
   return (
     <div className={styles.chatWrapper}>
@@ -356,7 +345,7 @@ const ChatPage = () => {
             return (
               <div key={msg.id} className={isMine ? styles.sent : styles.received}>
                 <div className={styles.bubble}>
-                  <span className={styles.msgText}>{parseMedia(msg.text) ? <EncryptedMedia meta={parseMedia(msg.text)} secret={chatSecret} senderId={msg.senderId} /> : msg.text}{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}{!msg.encrypted && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (not encrypted)</em>}</span>
+                  <span className={styles.msgText}><MessageBody text={msg.text} />{msg.edited && <em style={{ opacity: 0.7, fontSize: '0.75em' }}> (edited)</em>}</span>
                   <span className={styles.time}>
                     {formatTime(msg.createdAt)}
                     {isMine && (
@@ -371,7 +360,7 @@ const ChatPage = () => {
                 </div>
                 {isMine && (
                   <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', padding: '2px 6px' }}>
-                    {(parseMedia(msg.text) ? ['Delete'] : ['Edit', 'Delete']).map(label => (
+                    {(isMediaText(msg.text) ? ['Delete'] : ['Edit', 'Delete']).map(label => (
                       <button
                         key={label}
                         type="button"
@@ -399,7 +388,7 @@ const ChatPage = () => {
 
         {/* Input */}
         <form onSubmit={sendMessage} className={styles.inputArea}>
-          <MediaControls secret={chatSecret} senderId={senderId} matchId={receiver?.match_id} disabled={sending} onSend={sendMedia} onError={setChatError} />
+          <PlainMediaControls disabled={sending} onSend={sendMedia} onError={setChatError} />
           <input
             value={newMessage}
             onChange={e => handleTyping(e.target.value)}

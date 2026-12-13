@@ -3,6 +3,8 @@ import Navbar from '../../components/common/Navbar';
 import AdminSidebar from '../../components/common/AdminSidebar';
 import dash from '../admin/AdminDashboard.module.css';
 import api from '../../api/axios';
+import MessageBody, { isMediaText } from '../../components/chat/MessageBody';
+import PlainMediaControls from '../../components/chat/PlainMediaControls';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import s from './RoomsPage.module.css';
@@ -18,6 +20,7 @@ export default function NewsPage() {
   const [chat, setChat] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ title: '', event_date: '', body: '' });
   const [error, setError] = useState('');
   const end = useRef(null);
@@ -60,9 +63,27 @@ export default function NewsPage() {
   const send = async (e) => {
     e.preventDefault();
     if (!text.trim()) return;
+    if (editingId) {
+      try {
+        await api.put('/news/messages/' + chat.user_id + '/' + editingId, { text });
+        setEditingId(null);
+        setText('');
+        loadChat();
+      } catch (err) { fail(err); }
+      return;
+    }
     try {
       await api.post(`/news/messages/${chat.user_id}`, { text });
       setText('');
+      loadChat();
+    } catch (err) { fail(err); }
+  };
+
+  const startEdit = (m) => { setEditingId(m.message_id); setText(m.message_text); };
+  const cancelEdit = () => { setEditingId(null); setText(''); };
+  const sendMedia = async (t) => {
+    try {
+      await api.post('/news/messages/' + chat.user_id, { text: t });
       loadChat();
     } catch (err) { fail(err); }
   };
@@ -125,13 +146,16 @@ export default function NewsPage() {
           </header>
           <div className={s.messages}>
             {messages.map(m => (
-              <div key={m.message_id} className={`${s.bubble} ${m.mine ? s.mine : ''}`}><p>{m.message_text}</p></div>
+              <div key={m.message_id} className={`${s.bubble} ${m.mine ? s.mine : ''}`}><p><MessageBody text={m.message_text} edited={Boolean(m.edited_at)} /></p>
+                {m.mine && !isMediaText(m.message_text) && <button type="button" onClick={() => startEdit(m)}>Edit</button>}</div>
             ))}
             <div ref={end} />
           </div>
           <form onSubmit={send}>
+            <PlainMediaControls onSend={sendMedia} onError={setError} disabled={Boolean(editingId)} />
             <input maxLength={1000} placeholder="Message..." value={text} onChange={(e) => setText(e.target.value)} />
-            <button type="submit">Send</button>
+            {editingId && <button type="button" onClick={cancelEdit}>Cancel</button>}
+            <button type="submit">{editingId ? 'Save' : 'Send'}</button>
           </form>
         </div>
       )}

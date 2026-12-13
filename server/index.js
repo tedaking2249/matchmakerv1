@@ -64,8 +64,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/messages',      messageRoutes);
 app.use('/api/photos',        require('./routes/photoRoutes'));
 app.use('/api/rooms',         require('./routes/roomRoutes'));
-app.use('/api/keys',          require('./routes/keyRoutes'));
-app.use('/api/media',         require('./routes/mediaRoutes'));
+app.use('/api/chat-media',    require('./routes/chatMediaRoutes'));
 app.use('/api/news',          require('./routes/newsRoutes'));
 app.use('/api/admin',         adminRoutes);
 
